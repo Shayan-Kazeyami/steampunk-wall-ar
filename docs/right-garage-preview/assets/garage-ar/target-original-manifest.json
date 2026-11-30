@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": "1.0.0",
+  "candidateId": "garage-right-original",
+  "wallId": 6,
+  "panelImagePx": [
+    1425,
+    1350
+  ],
+  "sourceCropPx": [
+    0,
+    140,
+    1425,
+    1069
+  ],
+  "compiledTargetName": "steampunk-garage-right-original",
+  "compiledJsonPath": "image-targets/steampunk-garage-right-original.json",
+  "trackingImagePath": "image-targets/steampunk-garage-right-original_luminance.png",
+  "compiledCropInSourcePx": [
+    0,
+    140,
+    1425,
+    1069
+  ],
+  "compiledMetadata": {
+    "type": "PLANAR",
+    "properties": {
+      "left": 0,
+      "top": 0,
+      "width": 1069,
+      "height": 1425,
+      "isRotated": true,
+      "originalWidth": 1069,
+      "originalHeight": 1425
+    }
+  },
+  "sourcePhoto": {
+    "file": "assets/garage-ar/original-artwork.png",
+    "sha256": "5cc1d88eb6ecb6ef426d26cdc5953b7ebf47547703d6a7381786649c7fea0b9f",
+    "inputSha256": "c0874a1a46095e11d27f462ca9d05bf8d881bb44a6d1d9a4bf4a2c7b90c115c4",
+    "note": "Approved digital print artwork preview, derived from the original production artwork; recognition crop is separate from full-panel placement."
+  },
+  "compiler": {
+    "package": "@8thwall/image-target-cli",
+    "version": "1.0.0",
+    "node": "v22.23.4",
+    "packageLockSha256": "9acb74b42d0474e890111916ee14538f5688997c4173e3ffc9d7c1c573bb7008"
+  },
+  "targetPoseCalibration": {
+    "verified": false,
+    "axes": "identity_provisional",
+    "rotationDeg": null,
+    "mirrorX": null,
+    "offsetPanel": null,
+    "notes": "Compiler storage rotation is not a measured pose correction. Real camera corner alignment remains unverified."
+  },
+  "verification": {
+    "status": "provisional",
+    "compiledTargetPresent": true,
+    "calibrationVerified": false,
+    "phoneTracking": "not_tested",
+    "physicalPrint": "not_tested",
+    "https": "not_published"
+  }
+}
