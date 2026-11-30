@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-garage-right-full_luminance.png",
+  "metadata": null,
+  "name": "steampunk-garage-right-full",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1350,
+    "height": 1425,
+    "isRotated": true,
+    "originalWidth": 1350,
+    "originalHeight": 1425
+  },
+  "resources": {
+    "originalImage": "steampunk-garage-right-full_original.png",
+    "croppedImage": "steampunk-garage-right-full_cropped.png",
+    "thumbnailImage": "steampunk-garage-right-full_thumbnail.png",
+    "luminanceImage": "steampunk-garage-right-full_luminance.png"
+  },
+  "created": 1796062059207,
+  "updated": 1796062059207
+}
