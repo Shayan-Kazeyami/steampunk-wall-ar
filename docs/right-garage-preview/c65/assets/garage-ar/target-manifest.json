@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": "1.0.0",
+  "candidateId": "garage-right-photo",
+  "wallId": 6,
+  "panelImagePx": [
+    1536,
+    1455
+  ],
+  "sourceCropPx": [
+    0,
+    151,
+    1536,
+    1152
+  ],
+  "compiledTargetName": "steampunk-garage-right-photo",
+  "compiledJsonPath": "image-targets/steampunk-garage-right-photo.json",
+  "trackingImagePath": "image-targets/steampunk-garage-right-photo_luminance.png",
+  "compiledCropInSourcePx": [
+    0,
+    151,
+    1536,
+    1152
+  ],
+  "compiledMetadata": {
+    "type": "PLANAR",
+    "properties": {
+      "left": 0,
+      "top": 0,
+      "width": 1152,
+      "height": 1536,
+      "isRotated": true,
+      "originalWidth": 1152,
+      "originalHeight": 1536
+    }
+  },
+  "sourcePhoto": {
+    "file": "assets/garage-ar/rectified-print.png",
+    "sha256": "dd48a34aa231004362206c4d7416b6e8209e1f9d19865115f6deac218d3aad06",
+    "inputSha256": "1f43eee4717fbc871cc8dac003472ed1e42e9946b9510722014c76fb07aba6b8",
+    "note": "Rectified photo supplied by the current project task; recognition crop is separate from full-panel placement."
+  },
+  "compiler": {
+    "package": "@8thwall/image-target-cli",
+    "version": "1.0.0",
+    "node": "v22.23.4",
+    "packageLockSha256": "9acb74b42d0474e890111916ee14538f5688997c4173e3ffc9d7c1c573bb7008"
+  },
+  "targetPoseCalibration": {
+    "verified": false,
+    "axes": "identity_provisional",
+    "rotationDeg": null,
+    "mirrorX": null,
+    "offsetPanel": null,
+    "notes": "Compiler storage rotation is not a measured pose correction. Real camera corner alignment remains unverified."
+  },
+  "verification": {
+    "status": "provisional",
+    "compiledTargetPresent": true,
+    "calibrationVerified": false,
+    "phoneTracking": "not_tested",
+    "physicalPrint": "not_tested",
+    "https": "not_published"
+  }
+}
