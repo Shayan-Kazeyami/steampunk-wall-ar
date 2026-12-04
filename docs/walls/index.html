@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Steampunk AR · 3D wall viewer</title>
+  <link rel="stylesheet" href="./viewer.css">
+  <script type="module" src="./viewer.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand" aria-label="Steampunk AR">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <h1>Steampunk AR</h1>
+    </div>
+    <nav class="wall-navigation" aria-label="Walls">
+      <a href="?wall=house" data-wall="house" data-preview="./house/index.html" data-ar="./house/index.html" data-ar-label="Open AR">House</a>
+      <a href="?wall=left" data-wall="left" data-preview="./left/index.html" data-ar="./left/index.html" data-ar-label="Open AR">Left Side</a>
+      <a href="?wall=right" data-wall="right" data-preview="./right/index.html" data-ar="./right/index.html" data-ar-label="Open AR">Right Side</a>
+      <a href="?wall=narrow" data-wall="narrow" data-preview="./narrow/index.html" data-ar="./narrow/index.html" data-ar-label="Open AR">Narrow</a>
+      <a href="?wall=garage-left" data-wall="garage-left" data-preview="./garage-left/preview/index.html?view=front" data-ar="./garage-left/index.html?wall=garage-left&amp;prewarm=v10" data-ar-label="Open AR">Garage Left</a>
+      <a href="?wall=garage-right" data-wall="garage-right" data-preview="/steampunk-wall-ar/right-garage-preview/c169/debug.html" data-ar="/steampunk-wall-ar/right-garage-preview/c169/?wall=garage-right" data-ar-label="Open staged AR">Garage Right</a>
+    </nav>
+  </header>
+  <main>
+    <section class="studio" aria-labelledby="wall-title" aria-busy="true">
+      <div class="studio-bar">
+        <h2 id="wall-title">House</h2>
+        <div class="studio-controls">
+          <p id="interaction-hint" hidden>Drag to orbit · Scroll to zoom</p>
+          <a id="open-ar" hidden>Open AR</a>
+          <button id="reset-view" type="button" title="Reset the viewing angle" hidden>Reset view</button>
+          <button id="full-screen" type="button">Full screen</button>
+        </div>
+      </div>
+      <div id="viewport" class="viewport">
+        <p id="viewer-status" class="viewer-status" role="status" aria-live="polite">Loading House…</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-left-wall-candidate_luminance.png",
+  "metadata": null,
+  "name": "steampunk-left-wall-candidate",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 1221,
+    "height": 1628,
+    "isRotated": true,
+    "originalWidth": 1221,
+    "originalHeight": 1628
+  },
+  "resources": {
+    "originalImage": "steampunk-left-wall-candidate_original.png",
+    "croppedImage": "steampunk-left-wall-candidate_cropped.png",
+    "thumbnailImage": "steampunk-left-wall-candidate_thumbnail.png",
+    "luminanceImage": "steampunk-left-wall-candidate_luminance.png"
+  },
+  "created": 1792769511075,
+  "updated": 1792769511075
+}

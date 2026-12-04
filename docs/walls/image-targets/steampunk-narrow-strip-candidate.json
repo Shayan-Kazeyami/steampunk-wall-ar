@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-narrow-strip-candidate_luminance.png",
+  "metadata": null,
+  "name": "steampunk-narrow-strip-candidate",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 675,
+    "height": 900,
+    "isRotated": false,
+    "originalWidth": 675,
+    "originalHeight": 900
+  },
+  "resources": {
+    "originalImage": "steampunk-narrow-strip-candidate_original.png",
+    "croppedImage": "steampunk-narrow-strip-candidate_cropped.png",
+    "thumbnailImage": "steampunk-narrow-strip-candidate_thumbnail.png",
+    "luminanceImage": "steampunk-narrow-strip-candidate_luminance.png"
+  },
+  "created": 1792769511403,
+  "updated": 1792769511403
+}

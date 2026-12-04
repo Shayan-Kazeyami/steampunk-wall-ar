@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garage Left 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./viewer.css">
+<script src="/steampunk-wall-ar/walls/garage-left/external/scripts/8frame-1.5.0.min.js"></script>
+<script src="./viewer.js" integrity="sha256-0BY53JdOhGZoHDYe/yE+tkiKV6E8O4FWTRkjRC+HJm8=" data-bundle-sha256="d01639dc974e8466681c361eff213eb6488a57a13c3b81564d1923442f87266f"></script>
+</head><body>
+<header><h1>Garage Left 3D</h1><label for="view">View</label><select id="view" disabled></select><output id="status" role="status">Loading model…</output></header>
+<main id="stage">
+<a-scene embedded light="defaultLightsEnabled:false" renderer="colorManagement:true;antialias:true;alpha:true;precision:high;maxCanvasWidth:1536;maxCanvasHeight:1536"
+  vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" garage-left-preview>
+  <a-camera id="main-camera" position="0 0 2" look-controls="enabled:false" wasd-controls="enabled:false"></a-camera>
+</a-scene>
+</main>
+</body></html>

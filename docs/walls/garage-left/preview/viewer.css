@@ -1,0 +1,9 @@
+html, body { margin: 0; height: 100%; background: #171b17; color: #fff; font: 16px system-ui, sans-serif; }
+body { display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; align-items: center; gap: .8rem; padding: .65rem 1rem; flex-wrap: wrap; }
+h1 { margin: 0 1rem 0 0; font-size: 1rem; }
+select { color: inherit; background: #2c322c; border: 1px solid #818981; padding: .35rem .5rem; }
+main { min-height: 0; display: grid; place-items: center; }
+a-scene { display: block; width: min(100%, calc((100vh - 80px) * 4 / 3)); aspect-ratio: 4 / 3; }
+@supports (height: 100dvh) { a-scene { width: min(100%, calc((100dvh - 80px) * 4 / 3)); } }
+#status:empty { display: none; }

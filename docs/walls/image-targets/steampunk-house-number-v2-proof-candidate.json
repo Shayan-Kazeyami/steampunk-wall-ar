@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/steampunk-house-number-v2-proof-candidate_luminance.png",
+  "metadata": null,
+  "name": "steampunk-house-number-v2-proof-candidate",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 870,
+    "height": 1160,
+    "isRotated": false,
+    "originalWidth": 870,
+    "originalHeight": 1160
+  },
+  "resources": {
+    "originalImage": "steampunk-house-number-v2-proof-candidate_original.png",
+    "croppedImage": "steampunk-house-number-v2-proof-candidate_cropped.png",
+    "thumbnailImage": "steampunk-house-number-v2-proof-candidate_thumbnail.png",
+    "luminanceImage": "steampunk-house-number-v2-proof-candidate_luminance.png"
+  },
+  "created": 1796099063845,
+  "updated": 1796099063845
+}
