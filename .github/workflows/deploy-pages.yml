@@ -18,11 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out the published revision
         uses: actions/checkout@v6
@@ -34,6 +37,24 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
+          name: ${{ env.PAGES_ARTIFACT }}
+      - name: Wait for this attempt's Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq ".artifacts | map(select(.name == \"$PAGES_ARTIFACT\" and (.expired | not))) | length" || true)"
+            if [ "$count" = 1 ]; then exit 0; fi
+            if [ "${count:-0}" -gt 1 ]; then
+              echo "::error::Multiple artifacts found for $PAGES_ARTIFACT"; exit 1
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact was not visible: $PAGES_ARTIFACT"
+          exit 1
       - name: Deploy the static site
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
