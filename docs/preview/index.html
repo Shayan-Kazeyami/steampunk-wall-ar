@@ -29,6 +29,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {attachNarrowExteriorBorder,STOCK_NARROW_SHA256} from './narrow-border-v2.mjs';
+const NARROW_BANDS_SHA='2d8f5712f2279d6a1f750ef96680b400b237ffa7f4e621d7451126d1db8672a3';
 const e=id=>document.getElementById(id);
 const maps=JSON.parse(e('assetmap').textContent), stage=e('stage'), select=e('walls'), status=e('status');
 const controls=['orbit','pan','out','in','frame','axis'].map(e);
@@ -36,6 +38,7 @@ for (const m of maps) select.add(new Option(m.label,m.id));
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
+let narrowPreview=null;
 const AX={iso:[.4,.17,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.00001],bottom:[0,-1,.00001]};
 function dispose(object){
  if(!object)return;const g=new Set(),m=new Set(),tex=new Set();
@@ -71,6 +74,7 @@ async function checked(url,signal,n,sha){
 async function selectWall(){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
+ narrowPreview?.remove();narrowPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
  const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;
@@ -100,11 +104,19 @@ async function selectWall(){
  const parse=loader.parseAsync(data,base);parse.then(w=>{if(ac.signal.aborted||serial!==revision)dispose(w.scene);},()=>{});
  const gltf=await Promise.race([parse,guard]);
  if(serial!==revision)return;if(bad){dispose(gltf.scene);throw Error('One or more geometry or texture files did not load.');}
- root=gltf.scene;scene.add(root);root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
+ const staged=gltf.scene;
+ if(m.id==='narrow'){
+  if(model.sha256!==STOCK_NARROW_SHA256){dispose(staged);throw Error('Unexpected Narrow stock model revision.');}
+  let bands;
+  try{const bytes=await checked('./narrow-border-v2.json',ac.signal,97696,NARROW_BANDS_SHA);bands=JSON.parse(new TextDecoder().decode(bytes));}catch(err){dispose(staged);throw err;}
+  if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+  try{narrowPreview=attachNarrowExteriorBorder({THREE:T,modelRoot:staged,data:bands,verifiedAssetSha256:model.sha256});}catch(err){dispose(staged);throw err;}
+ }
+ root=staged;scene.add(root);root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
- }catch(err){if(serial!==revision)return;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ }catch(err){if(serial!==revision)return;narrowPreview?.remove();narrowPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
