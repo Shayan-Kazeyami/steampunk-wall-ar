@@ -10,7 +10,7 @@ button,select{background:#31261d;color:var(--fg);border:1px solid var(--line);bo
 #status{position:absolute;z-index:1;top:53%;left:50%;transform:translate(-50%,-50%);max-width:min(calc(100% - 2rem),28rem);background:#201911ed;border:1px solid var(--line);border-radius:.6rem;padding:.8rem;text-align:center}#status:empty{display:none}#stats{font-variant-numeric:tabular-nums}.help{opacity:.9}.mid{display:flex;gap:.4rem;align-items:center}
 @media(max-width:530px){.bar{top:.35rem;left:.35rem;right:.35rem;gap:.25rem}.group{gap:.22rem;padding:.2rem}button,select{min-height:38px;padding:.3rem .42rem}body{font-size:12px}header,footer{padding:.4rem .55rem}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <header><div><strong>KAZEYAMI</strong><h1>Steampunk · All-wall 3D Preview</h1></div><div class="mid"><span>Camera off</span><a href="../demo/">Wall launcher</a></div></header>
 <main id="stage" tabindex="0" aria-label="3D model viewport">
@@ -73,7 +73,7 @@ async function selectWall(){
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
- const model=m.model;e('label').textContent=m.label+' · Stock';e('ar').href=m.ar;e('ar').hidden=!m.ar;
+ const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;
  status.textContent='Loading '+m.label+' · '+(model.bytes/1e6).toFixed(1)+' MB model'+(m.gzip.length?' plus textures and buffers…':'…');
  const tmp=[];const manager=new T.LoadingManager();let bad=false;
  manager.onError=()=>{bad=true;}; const map=new Map(); manager.setURLModifier(url=>map.get(new URL(url, location.href).href)??url);
@@ -115,7 +115,7 @@ try{
  orbit.enableDamping=true;orbit.enablePan=true;orbit.screenSpacePanning=true;orbit.keyPanSpeed=12;orbit.listenToKeyEvents(stage);orbit.addEventListener('change',()=>dirty=true);
  const rr=new RoomEnvironment(),pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(rr,.04).texture;rr.dispose();pm.dispose();
  scene.add(new T.HemisphereLight(0xfff6e3,0xb2a7a0,1.25));const l=new T.DirectionalLight(0xfff0da,2);l.position.set(-3,6,8);scene.add(l);
- draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/libs/draco/gltf/');
+ draco=new DRACOLoader().setDecoderPath('./vendor/three/examples/jsm/libs/draco/gltf/');
  new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}}).observe(stage);
  renderer.domElement.addEventListener('pointerdown',()=>{stage.focus({preventScroll:true});e('axis').value='free';});
  e('orbit').onclick=()=>mode(false);e('pan').onclick=()=>mode(true);e('out').onclick=()=>zoom(1.24);e('in').onclick=()=>zoom(1/1.24);e('frame').onclick=()=>{e('axis').value='iso';axis('iso');};e('axis').onchange=()=>{if(e('axis').value!=='free')axis(e('axis').value);};
