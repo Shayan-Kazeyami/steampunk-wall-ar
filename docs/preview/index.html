@@ -29,8 +29,6 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {attachNarrowExteriorBorder,STOCK_NARROW_SHA256} from './narrow-border-v2.mjs';
-import {attachDrivewayExteriorBorder} from './driveway-border-v1.mjs';
 const NARROW_BANDS_SHA='2d8f5712f2279d6a1f750ef96680b400b237ffa7f4e621d7451126d1db8672a3';
 const e=id=>document.getElementById(id);
 const maps=JSON.parse(e('assetmap').textContent), stage=e('stage'), select=e('walls'), status=e('status');
@@ -106,15 +104,30 @@ async function selectWall(){
  const gltf=await Promise.race([parse,guard]);
  if(serial!==revision)return;if(bad){dispose(gltf.scene);throw Error('One or more geometry or texture files did not load.');}
  const staged=gltf.scene;
- if(m.id==='narrow'){
-  if(model.sha256!==STOCK_NARROW_SHA256){dispose(staged);throw Error('Unexpected Narrow stock model revision.');}
-  let bands;
-  try{const bytes=await checked('./narrow-border-v2.json',ac.signal,97696,NARROW_BANDS_SHA);bands=JSON.parse(new TextDecoder().decode(bytes));}catch(err){dispose(staged);throw err;}
-  if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
-  try{narrowPreview=attachNarrowExteriorBorder({THREE:T,modelRoot:staged,data:bands,verifiedAssetSha256:model.sha256});}catch(err){dispose(staged);throw err;}
- }
- if(m.id==='driveway'){
-  try{drivewayPreview=attachDrivewayExteriorBorder({THREE:T,modelRoot:staged,verifiedAssetSha256:model.sha256});}catch(err){dispose(staged);throw err;}
+ if(m.id==='narrow'||m.id==='driveway'){
+  // The exact base already passed verification. Optional overlays may fail without hiding it.
+  const limit=new AbortController();
+  const cancel=()=>limit.abort(ac.signal.reason);
+  ac.signal.addEventListener('abort',cancel,{once:true});
+  const gate=setTimeout(()=>limit.abort('border timeout'),5000);
+  const stop=new Promise((_,reject)=>limit.signal.addEventListener('abort',()=>reject(Error('Border download stopped.')),{once:true}));
+  try{
+   if(ac.signal.aborted){dispose(staged);return;}
+   if(m.id==='narrow'){
+    const [mod,bytes]=await Promise.race([Promise.all([import('./narrow-border-v2.mjs'),checked('./narrow-border-v2.json',limit.signal,97696,NARROW_BANDS_SHA)]),stop]);
+    if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+    if(model.sha256!==mod.STOCK_NARROW_SHA256)throw Error('Border recipe is not for this model.');
+    narrowPreview=mod.attachNarrowExteriorBorder({THREE:T,modelRoot:staged,data:JSON.parse(new TextDecoder().decode(bytes)),verifiedAssetSha256:model.sha256});
+   }else{
+    const mod=await Promise.race([import('./driveway-border-v1.mjs'),stop]);
+    if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+    drivewayPreview=mod.attachDrivewayExteriorBorder({THREE:T,modelRoot:staged,verifiedAssetSha256:model.sha256});
+   }
+  }catch(err){
+   if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+   e('label').textContent=m.label+' · Stock model (border fix unavailable)';
+   console.warn('Optional wall border could not load.',err);
+  }finally{clearTimeout(gate);ac.signal.removeEventListener('abort',cancel);}
  }
  root=staged;scene.add(root);root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
