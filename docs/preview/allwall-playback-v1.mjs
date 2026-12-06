@@ -23,7 +23,8 @@ export async function mountAllWallPlayback(args){
    const {rows}=set==='alternate'?alternate:primary;
    if(rows.length)fx=mountR38DraftEffects({THREE,modelRoot,rows,assetHash,wallId,invalidate});
   }catch(e){console.warn('Effect playback held:',e);}
-  live=moving||Boolean(fx?.count)||Boolean(lamp?.setEnabled(true));return live;
+  const light=Boolean(lamp?.setEnabled(true));
+  live=moving||Boolean(fx?.count)||light;return live;
  }
  return Object.freeze({hasMotion:!!motion,hasLamps:!!lamp,fxCount:primary.rows.length,alternateCount:alternate.rows.length,play,stop,
   tick(now){if(!live||dead)return;if(!args.isCurrent()||!args.visible()||args.reduced()){stop();return;}motion?.tick(now);fx?.tick(now);if(lamp?.step(now))invalidate();},
