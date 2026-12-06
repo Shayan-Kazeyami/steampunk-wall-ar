@@ -37,7 +37,11 @@ for (const m of maps) select.add(new Option(m.label,m.id));
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
-let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null;
+let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,garageLeftReveal=null;
+function removeGarageLeftReveal(){
+ garageLeftReveal?.remove();garageLeftReveal=null;
+ delete document.documentElement.dataset.garageLeftReveal;
+}
 const AX={iso:[.4,.17,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.00001],bottom:[0,-1,.00001]};
 function dispose(object){
  if(!object)return;const g=new Set(),m=new Set(),tex=new Set();
@@ -73,6 +77,7 @@ async function checked(url,signal,n,sha){
 async function selectWall(){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
+ removeGarageLeftReveal();
  narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
@@ -104,6 +109,27 @@ async function selectWall(){
  const gltf=await Promise.race([parse,guard]);
  if(serial!==revision)return;if(bad){dispose(gltf.scene);throw Error('One or more geometry or texture files did not load.');}
  const staged=gltf.scene;
+
+ if(m.id==='garage-left'&&new URL(location.href).searchParams.get('garage-left-reveal')!=='0'){
+  const local=new AbortController(),cancel=()=>local.abort(ac.signal.reason);
+  const deadline=setTimeout(()=>local.abort('Garage Left reveal timeout'),5000);
+  ac.signal.addEventListener('abort',cancel,{once:true});
+  let owner=null;
+  try{
+   if(ac.signal.aborted){dispose(staged);return;}
+   const stop=new Promise((_,reject)=>local.signal.addEventListener('abort',()=>reject(Error('Garage Left reveal not available')),{once:true}));
+   const mod=await Promise.race([import('./garage-left-reveal-v10.mjs'),stop]);
+   if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+   if(local.signal.aborted||model.sha256!==mod.modelPin)throw Error('Wrong Garage Left reveal asset');
+   owner=mod.mountGarageLeftV10({T,gltf,wallId:m.id,verifiedHash:model.sha256});
+   garageLeftReveal=owner;document.documentElement.dataset.garageLeftReveal='active';
+  }catch(err){
+   owner?.remove();
+   if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+   document.documentElement.dataset.garageLeftReveal='stock';
+   console.warn('Optional Garage Left reveal unavailable; showing the original model.',err);
+  }finally{clearTimeout(deadline);ac.signal.removeEventListener('abort',cancel);}
+ }
  if(m.id==='narrow'||m.id==='driveway'){
   // The exact base already passed verification. Optional overlays may fail without hiding it.
   const limit=new AbortController();
@@ -118,6 +144,7 @@ async function selectWall(){
     if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
     if(model.sha256!==mod.STOCK_NARROW_SHA256)throw Error('Border recipe is not for this model.');
     narrowPreview=mod.attachNarrowExteriorBorder({THREE:T,modelRoot:staged,data:JSON.parse(new TextDecoder().decode(bytes)),verifiedAssetSha256:model.sha256});
+     e('label').textContent=m.label+' · Exterior returns on';
    }else{
     const mod=await Promise.race([import('./driveway-border-v1.mjs'),stop]);
     if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
@@ -125,7 +152,7 @@ async function selectWall(){
    }
   }catch(err){
    if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
-   e('label').textContent=m.label+' · Stock model (border fix unavailable)';
+   e('label').textContent=m.label+(m.id==='narrow'?' · Exterior returns unavailable':' · Stock model (border fix unavailable)');
    console.warn('Optional wall border could not load.',err);
   }finally{clearTimeout(gate);ac.signal.removeEventListener('abort',cancel);}
  }
@@ -140,7 +167,7 @@ async function selectWall(){
    owner=await kit.prepare(gltf,data,renderer,registry);
    if(serial!==revision||ac.signal.aborted){owner.remove();dispose(staged);return;}
    if(ctrl.signal.aborted)throw Error('Clip geometry check timed out.');
-   narrowClipOwner=owner;e('label').textContent+=' · Shared border clip geometry';
+   narrowClipOwner=owner;e('label').textContent+=' · Shared clip geometry';
   }catch(err){
    if(owner)owner.remove();
    if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
@@ -151,7 +178,7 @@ async function selectWall(){
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
- }catch(err){if(serial!==revision)return;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ }catch(err){if(serial!==revision)return;removeGarageLeftReveal();narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
