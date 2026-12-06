@@ -9,6 +9,11 @@ header,footer{padding:.55rem .75rem;background:#201911;display:flex;justify-cont
 button,select{background:#31261d;color:var(--fg);border:1px solid var(--line);border-radius:.38rem;min-height:39px;padding:.38rem .55rem;font:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#78552f;border-color:var(--gold);color:#fff}button:disabled,select:disabled{opacity:.4}button:focus-visible,select:focus-visible,#stage:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #status{position:absolute;z-index:1;top:53%;left:50%;transform:translate(-50%,-50%);max-width:min(calc(100% - 2rem),28rem);background:#201911ed;border:1px solid var(--line);border-radius:.6rem;padding:.8rem;text-align:center}#status:empty{display:none}#status[data-right-finish-pending]{top:auto;bottom:.45rem;left:auto;right:.45rem;transform:none;pointer-events:none;padding:.4rem .55rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#stats{font-variant-numeric:tabular-nums}.help{opacity:.9}.mid{display:flex;gap:.4rem;align-items:center}
 @media(max-width:530px){.bar{top:.35rem;left:.35rem;right:.35rem;gap:.25rem}.group{gap:.22rem;padding:.2rem}button,select{min-height:38px;padding:.3rem .42rem}body{font-size:12px}header,footer{padding:.4rem .55rem}}
+
+.c187-surface{position:absolute;inset:0;touch-action:none;background:radial-gradient(ellipse at center,#32312b,#171919 75%)}
+html[data-garage-right-c187] #stage>canvas[hidden]{display:none!important}
+.c187-surface[hidden],.c187-fx[hidden]{display:none}.c187-fx select{max-width:min(12rem,62vw)}
+@media(max-width:530px){.c187-fx select{min-height:44px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
@@ -18,6 +23,7 @@ button,select{background:#31261d;color:var(--fg);border:1px solid var(--line);bo
 <div class="group"><select id="walls" aria-label="Wall"></select><button id="retry" type="button" hidden>Retry</button></div>
 <div class="group"><button id="orbit" type="button" aria-pressed="true">Orbit</button><button id="pan" type="button" aria-pressed="false">Pan</button><button id="out" type="button" aria-label="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in">+</button><button id="frame" type="button">Fit</button></div>
 <div class="group"><select id="axis" aria-label="Camera axis"><option value="iso">3/4 view</option><option value="front">Front · +Z</option><option value="back">Back · −Z</option><option value="left">Left · −X</option><option value="right">Right · +X</option><option value="top">Top · +Y</option><option value="bottom">Bottom · −Y</option><option value="free">Free orbit</option></select></div>
+<div class="group c187-fx" id="c187-fx-group" hidden><select id="c187-fx" aria-label="Original R38 effects"><option value="off">Effects off</option><option value="play">Play original effects</option><option value="spark">Sparks · 0.36 s</option><option value="spark2">Sparks · 0.54 s</option><option value="steam">Steam · 0.69 s</option><option value="both">Sparks + steam · 0.53 s</option></select></div>
 </div>
 <div id="status" role="status">Loading the 3D viewer…</div><span id="right-finish-announcement" class="sr-only" role="status" aria-atomic="true"></span></main>
 <footer><span id="label">Stock AR models</span><span id="stats"></span><span class="help">Orbit: drag · Pan: right drag / Pan mode · Zoom: scroll or pinch</span><a id="ar" hidden>Open AR</a></footer>
@@ -37,6 +43,19 @@ for (const m of maps) select.add(new Option(m.label,m.id));
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
+let garageRightC187=null;
+const c187Fx=e('c187-fx'), c187FxGroup=e('c187-fx-group');
+function removeC187(){
+ const old=garageRightC187;garageRightC187=null;
+ c187Fx.value='off';c187FxGroup.hidden=true;
+ delete document.documentElement.dataset.garageRightC187;
+ old?.dispose();
+}
+c187Fx.addEventListener('change',()=>{
+ if(!garageRightC187)return;
+ try{c187Fx.value=garageRightC187.fx(c187Fx.value);}
+ catch(err){console.warn('Garage Right original effects reverted to off.',err);c187Fx.value=garageRightC187.fx('off');}
+});
 let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,narrowCornerShare=null,garageLeftReveal=null,rightFinish=null;
 function removeNarrowCornerShare(){
  narrowCornerShare?.remove();narrowCornerShare=null;
@@ -70,8 +89,9 @@ function dispose(object){
  for(const t of tex){t.dispose();t.source?.data?.close?.();}for(const p of m)p.dispose();for(const p of g)p.dispose();
 }
 function enabled(on){for(const c of controls)c.disabled=!on;}
-function mode(p){orbit.mouseButtons.LEFT=p?T.MOUSE.PAN:T.MOUSE.ROTATE;orbit.mouseButtons.RIGHT=T.MOUSE.PAN;orbit.touches.ONE=p?T.TOUCH.PAN:T.TOUCH.ROTATE;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;e('orbit').ariaPressed=String(!p);e('pan').ariaPressed=String(p);}
+function mode(p){garageRightC187?.mode(p);orbit.mouseButtons.LEFT=p?T.MOUSE.PAN:T.MOUSE.ROTATE;orbit.mouseButtons.RIGHT=T.MOUSE.PAN;orbit.touches.ONE=p?T.TOUCH.PAN:T.TOUCH.ROTATE;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;e('orbit').ariaPressed=String(!p);e('pan').ariaPressed=String(p);}
 function axis(v){
+ if(garageRightC187){garageRightC187.axis(v);return;}
  if(!bounds)return; const d=new T.Vector3(...(AX[v]||AX.iso)).normalize();
  const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3()), radius=size.length()/2;
  const up=new T.Vector3(0,1,0),right=new T.Vector3().crossVectors(up,d).normalize(),screenUp=new T.Vector3().crossVectors(d,right).normalize();
@@ -84,6 +104,7 @@ function axis(v){
  orbit.target.copy(center);camera.position.copy(center).addScaledVector(d,distance);orbit.update();dirty=true;
 }
 function zoom(f){
+ if(garageRightC187){garageRightC187.zoom(f);return;}
  if(!root)return;const offset=camera.position.clone().sub(orbit.target), len=T.MathUtils.clamp(offset.length()*f,orbit.minDistance,orbit.maxDistance);
  camera.position.copy(orbit.target).add(offset.setLength(len));orbit.update();dirty=true;
 }
@@ -98,6 +119,7 @@ async function checked(url,signal,n,sha){
 async function selectWall(forceStock=false){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
+ removeC187();
  rightFinish?.dispose();rightFinish=null;
  clearRightFinishPending();rightFinishAnnouncement.textContent='';
  removeGarageLeftReveal();
@@ -106,6 +128,47 @@ async function selectWall(forceStock=false){
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
  const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
+ if(m.id==='garage-right'&&forceStock!==true&&window.isSecureContext&&
+    /^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
+    model.sha256==='70df4dfefdaee2e4626b7acc8fd1d7260e0a52016c9e43ed686fcfaa45c22b35'){
+  const ctrl=new AbortController(), cancel=()=>ctrl.abort(ac.signal.reason);
+  ac.signal.addEventListener('abort',cancel,{once:true});
+  const deadline=setTimeout(()=>ctrl.abort('C187 preview time limit'),30000);
+  const owns=()=>serial===revision&&!ac.signal.aborted&&select.value==='garage-right';
+  const activeState=document.documentElement.dataset;
+  let preview=null;
+  activeState.garageRightC187='pending';
+  e('label').textContent=m.label+' · C187 3D preview';
+  status.textContent='Loading Garage Right · latest camera-off preview.';
+  try{
+   const gate=new Promise((_,no)=>ctrl.signal.addEventListener('abort',()=>no(Error('Garage Right preview loading stopped.')),{once:true}));
+   const mounting=import('./garage-right-c187/mount.mjs').then(kit=>kit.mount({stage,signal:ctrl.signal,isCurrent:owns,
+      onFrame:({draws,triangles,fxMode})=>{
+        if(!owns())return;
+        e('stats').textContent=draws+' draws · '+triangles.toLocaleString()+' triangles';
+        c187Fx.value=fxMode;
+      },onInteract:()=>{stage.focus({preventScroll:true});e('axis').value='free';},
+      onFatal:err=>{if(owns()&&garageRightC187){console.warn('Garage Right C187 held; using C169.',err);selectWall(true);}}}));
+   mounting.then(result=>{if(ctrl.signal.aborted||!owns())result.dispose();},()=>{});
+   preview=await Promise.race([mounting,gate]);
+   if(!owns()){preview.dispose();return;}
+   garageRightC187=preview;activeState.garageRightC187='ready';
+   e('axis').value='front';e('orbit').ariaPressed='true';e('pan').ariaPressed='false';
+   c187FxGroup.hidden=false;e('ar').textContent='Open Garage Right AR (C169)';enabled(true);status.textContent='';clearTimeout(timeout);return;
+  }catch(err){
+   preview?.dispose();ctrl.abort('C187 held');
+   if(!owns())return;
+   activeState.garageRightC187='fallback';
+   e('label').textContent=m.label+' · C169 fallback (latest 3D unavailable)';
+   console.warn('Garage Right C187 preflight held; using pinned public C169.',err);
+  }finally{
+   clearTimeout(deadline);ac.signal.removeEventListener('abort',cancel);
+   if(!owns())clearTimeout(timeout);
+  }
+ }else if(m.id==='garage-right'&&forceStock===true){
+   document.documentElement.dataset.garageRightC187='fallback';
+   e('label').textContent=m.label+' · C169 fallback (latest 3D unavailable)';
+ }
  status.textContent='Loading '+m.label+' · '+(model.bytes/1e6).toFixed(1)+' MB model'+(m.gzip.length?' plus textures and buffers…':'…');
  const tmp=[];const manager=new T.LoadingManager();let bad=false;
  manager.onError=()=>{bad=true;}; const map=new Map(); manager.setURLModifier(url=>map.get(new URL(url, location.href).href)??url);
