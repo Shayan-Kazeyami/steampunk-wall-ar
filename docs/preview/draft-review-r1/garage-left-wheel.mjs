@@ -1,4 +1,4 @@
-// Private camera-free Garage Left V10 authored wheel comparison. No camera, target, or scripted animation.
+// Camera-free Garage Left C44 wheel comparison and optional timed review. No camera or tracker.
 export const C44_WHEEL = Object.freeze({
   wallId:'garage-left',
   assetSHA:'889f80d1f2817a29d3ea01ad9395379fd5833890bc1d2f1598ba57154bc7ffb9', assetBytes:43745404,
@@ -169,4 +169,62 @@ export async function prepareGarageLeftWheelPreview({T,gltf,modelBytes,verifiedH
  return Object.freeze({compare,readback:()=>({moved,angleDegrees:moved?100.8:0,...binding.state()}),remove(){
   if(removed)return;removed=true;moved=false;binding.dispose();
  }});
+}
+
+const RIGHT=0, LAST_UNTRIGGERED=-Infinity;
+// Direct scalar restriction of full R38 X slot #0 (right); preserve time, .56π peak, and cooldown.
+function donorRightValve(){
+ let A=LAST_UNTRIGGERED,E=3.4,previous=-Infinity,turns=0,angle=0;
+ return {
+  trigger(now){if(!Number.isFinite(now)||!(now-A>2.4))return false;A=now;turns++;return true;},
+  step(u){if(!Number.isFinite(u)||u<previous)throw Error('Non-monotonic donor replay');previous=u;
+   if(u>=E){if(u-A>5){A=u;turns++;}E=u+9.4;}
+   const r=RIGHT,t=1,n=(u-A)/2.4,a=t*(.36*Math.sin(u*(0===r?1.45:1.13)+1.4*r)+.08*Math.sin(.73*u+.6*r)),o=n>=0&&n<1?Math.pow(Math.sin(n*Math.PI),2):0;
+   angle=a*(1-o)+t*Math.PI*.56*o;return {time:u,angle,turns};
+  }
+ };
+}
+
+// This new entry is review-only and intentionally not called by the compare control or AR.
+export async function prepareGarageLeftWheelMotion({T,gltf,modelBytes,verifiedHash,wallId,signal,current,scope}={}){
+ if(scope!=='camera-free-review'||typeof current!=='function'||!signal?.addEventListener)
+  throw Error('missing_timed_review_owner');
+ const fresh=()=>!signal.aborted&&current()===true;
+ const binding=await validate(T,{gltf,modelBytes,verifiedHash,wallId},fresh);
+ if(!fresh()){binding.dispose();throw Error('stale_timed_review_owner');}
+ let curve=null,epoch=null,last=null,dead=false;
+ function stop(){
+  const restored=curve!==null;
+  curve=null;epoch=null;last=null;binding.deactivate();
+  return restored;
+ }
+ function dispose(){
+  if(dead)return;
+  dead=true;signal.removeEventListener('abort',dispose);
+  stop();binding.dispose();
+ }
+ signal.addEventListener('abort',dispose,{once:true});
+ return Object.freeze({
+  play(s={}){
+   if(dead)return false;
+   if(!fresh()){dispose();return false;}
+   if(s.visible!==true||s.reduced!==false||s.explicit!==true)return false;
+   stop();
+   if(!binding.activate())return false;
+   curve=donorRightValve();
+   return true;
+  },
+  paint(ms,s={}){
+   if(dead)return false;
+   if(!fresh()){dispose();return true;}
+   if(!curve)return false;
+   if(s.visible!==true||s.reduced!==false||!Number.isFinite(ms)||(last!==null&&ms<last))return stop();
+   epoch??=ms;last=ms;
+   try{
+    if(binding.step(curve.step((ms-epoch)/1000).angle))return true;
+   }catch(err){stop();throw err;}
+   return stop();
+  },
+  stop,dispose
+ });
 }

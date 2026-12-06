@@ -1,11 +1,12 @@
+import {prepareLeftSidePreviewMotion,LEFT_PREVIEW_SHA256} from './left-side-preview-motion.mjs';
 import {prepareRightCameraFreeValvesOnly} from './right-valves-camera-free.mjs';
 import {prepareDrivewayPreview,PIN as driveSHA} from './driveway-camera-free.mjs';
 import {mountHouseGearKeyPose,HOUSE_GEAR_PROOF} from './house-stock.mjs';
-import {prepareGarageLeftWheelPreview,C44_WHEEL} from './garage-left-wheel.mjs';
+import {prepareGarageLeftWheelMotion,C44_WHEEL} from './garage-left-wheel.mjs';
 const rightSHA='f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf';
 const narrowSHA='678d67aa84f456adcb35759a734847aba98963d1d48788115d640ffdb268e614';
 const narrowClip='PRIVATE_PROPOSED_WHEEL_PLUS_MINUS_30';
-export const motionModelPins=Object.freeze({'driveway':driveSHA,'house':HOUSE_GEAR_PROOF.containerSha256,'garage-left':C44_WHEEL.assetSHA,'narrow':narrowSHA,'right':rightSHA});
+export const motionModelPins=Object.freeze({'driveway':driveSHA,'house':HOUSE_GEAR_PROOF.containerSha256,'garage-left':C44_WHEEL.assetSHA,'narrow':narrowSHA,'right':rightSHA,'left':LEFT_PREVIEW_SHA256});
 const same=(a,b)=>a?.length===b.length&&b.every((v,i)=>Math.abs(a[i]-v)<1e-8);
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 // Host invokes only for isolated review and when stock winner is known. No DOM, timers, FX writes, or auto-play.
@@ -21,13 +22,15 @@ export async function prepareReviewMotion({wallId,T,gltf,bytes,modelSha,href,rec
   const owner=await prepareDrivewayPreview({T,gltf,wallId,modelSha,body:bytes,href,signal,isCurrent:gate,scope:'camera-free-review'});
   raw={play:owner.play,paint:owner.paint,stop:owner.stop,dispose:owner.dispose};
  }else if(wallId==='garage-left'){
-  const owner=await prepareGarageLeftWheelPreview({T,gltf,wallId,modelBytes:bytes,verifiedHash:modelSha,signal,current:gate});
-  raw={play:()=>owner.compare(true),paint:()=>false,stop:()=>gate()&&owner.compare(false),dispose:()=>owner.remove()};
+  raw=await prepareGarageLeftWheelMotion({T,gltf,wallId,modelBytes:bytes,verifiedHash:modelSha,signal,current:gate,scope:'camera-free-review'});
  }else if(wallId==='house'){
   const owner=await mountHouseGearKeyPose({gltf,verifiedContainerSha256:modelSha,scope:'offline-house-diagnostic',reducedMotion:false});
   if(!owner.ready)return null;
   let start=null, playing=false;
   raw={play(){owner.show(true);playing=owner.arm();start=null;return playing;},paint(ms){if(!playing)return false;start??=ms;const s=(ms-start)/1000;const changed=owner.sample(s);if(s>=3)playing=false;return changed;},stop(){playing=false;owner.stop();},dispose:()=>owner.dispose()};
+ }else if(wallId==='left'){
+  raw=await prepareLeftSidePreviewMotion({wallId,T,gltf,bytes,modelSha,signal,isCurrent:gate,review:true});
+  if(!raw)return null;
  }else{
   const j=gltf?.parser?.json, c=j?.animations?.[0], p=j?.nodes?.[18];
   if(j?.animations?.length!==1||c?.name!==narrowClip||c.channels?.length!==1||c.channels[0]?.target?.node!==18||c.channels[0]?.target?.path!=='rotation'||!same(p?.children,[19])||!same(j.nodes[19]?.children,[20])||p.extras?.role!=='PROPOSED_WHEEL_ONLY_NOT_SOURCE_AUTHORED')return null;
