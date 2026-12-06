@@ -61,6 +61,27 @@ c187Fx.addEventListener('change',()=>{
  catch(err){console.warn('Garage Right original effects reverted to off.',err);c187Fx.value=garageRightC187.fx('off');}
 });
 let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,narrowCornerShare=null,garageLeftReveal=null,rightFinish=null;
+const scopedPreview=[];
+function removeScopedPreview(){
+ for(const entry of scopedPreview.splice(0).reverse())try{entry.layer.dispose(entry.rendered);}catch(err){console.warn('Optional preview cleanup',err);}
+ for(const k of ['narrowNativePni','leftNative039','leftNativeN70'])delete document.documentElement.dataset[k];
+}
+async function prepareScopedPreview({path,method,context,signal,current}){
+ const local=new AbortController(), stop=()=>local.abort(signal.reason);
+ const deadline=setTimeout(()=>local.abort('optional preview time limit'),5500);
+ if(signal.aborted)stop();else signal.addEventListener('abort',stop,{once:true});
+ const expire=new Promise(resolve=>{if(local.signal.aborted)resolve(null);else local.signal.addEventListener('abort',()=>resolve(null),{once:true});});
+ const work=(async()=>{
+  const mod=await import(path);
+  if(local.signal.aborted||!current())return null;
+  const layer=await mod[method]({...context,signal:local.signal});
+  if(local.signal.aborted||!current()){layer.dispose();return null;}
+  return layer;
+ })();
+ try{return await Promise.race([work,expire]);}
+ catch(err){if(!local.signal.aborted)console.warn('Optional exact preview unavailable; keeping stock.',err);return null;}
+ finally{clearTimeout(deadline);signal.removeEventListener('abort',stop);}
+}
 function removeNarrowCornerShare(){
  narrowCornerShare?.remove();narrowCornerShare=null;
  delete document.documentElement.dataset.narrowCornerShare;
@@ -124,6 +145,7 @@ async function selectWall(forceStock=false){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
  removeC187();
+ removeScopedPreview();
  rightFinish?.dispose();rightFinish=null;
  clearRightFinishPending();rightFinishAnnouncement.textContent='';
  removeGarageLeftReveal();
@@ -187,6 +209,14 @@ async function selectWall(forceStock=false){
   if(serial!==revision||ac.signal.aborted)return;
   rightImageGate=rightPort.armRightSerialImages(loader,ac.signal);
  }catch(e){rightPort=null;console.warn('Right source finish unavailable; using stock',e);}
+ // Same stock bytes and appearance; serialize Left texture decoding to avoid transient allocation spikes.
+ if(m.id==='left'&&model.sha256==='83006bac4179870e51536febd642243e15754afdb6e689b28bf31eb0f5b31c86'&&showVerifiedPreviewOption('left-serial-images')){
+  try{
+   const gate=await import('./right-finish-v1/serial-recovery.mjs');
+   if(serial!==revision||ac.signal.aborted)return;
+   gate.armRightSerialImages(loader,ac.signal);
+  }catch(err){console.warn('Optional Left image queue unavailable; using the stock loader.',err);}
+ }
  let data,base;
  if(model.parts){
   const parts=await Promise.all(model.parts.map(p=>checked(p.url,ac.signal,p.bytes,p.sha256)));
@@ -275,7 +305,18 @@ async function selectWall(forceStock=false){
    console.warn('Optional wall border could not load.',err);
   }finally{clearTimeout(gate);ac.signal.removeEventListener('abort',cancel);}
  }
- if(m.id==='narrow'){
+ const scopedHere=window.isSecureContext&&location.origin==='https://shayan-kazeyami.github.io'&&/^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname);
+ const currentScope=()=>serial===revision&&!ac.signal.aborted;
+ const context={T,gltf,renderer,scene,modelSha:model.sha256,modelBytes:model.bytes};
+ let narrowWhole=false;
+ if(m.id==='narrow'&&scopedHere&&showVerifiedPreviewOption('narrow-whole-share')&&showVerifiedPreviewOption('narrow-corner-share')){
+  const layer=await prepareScopedPreview({path:'./narrow-pni.8e7c95337d512add.mjs',method:'prepareNarrowShared',context,signal:ac.signal,current:currentScope});
+  if(!currentScope()){layer?.dispose();dispose(staged);return;}
+  if(layer)try{layer.attach();scopedPreview.push({layer,rendered:false});narrowWhole=true;}catch(err){layer.dispose();console.warn('Narrow P/N/I held; using existing clip fallback.',err);}
+  document.documentElement.dataset.narrowNativePni=narrowWhole?'active':'stock';
+  if(narrowWhole)e('label').textContent+=' · 4 shared mesh families';
+ }
+ if(m.id==='narrow'&&!narrowWhole){
   const ctrl=new AbortController();const stop=()=>ctrl.abort(ac.signal.reason);
   ac.signal.addEventListener('abort',stop,{once:true});
   const timer=setTimeout(()=>ctrl.abort('clip load timeout'),5000);let owner=null;
@@ -293,7 +334,7 @@ async function selectWall(forceStock=false){
    e('label').textContent+=' · Stock border clips';console.warn('Optional Narrow clip reuse could not load.',err);
   }finally{clearTimeout(timer);ac.signal.removeEventListener('abort',stop);}
  }
- if(m.id==='narrow'&&model.sha256==='678d67aa84f456adcb35759a734847aba98963d1d48788115d640ffdb268e614'&&
+ if(m.id==='narrow'&&!narrowWhole&&model.sha256==='678d67aa84f456adcb35759a734847aba98963d1d48788115d640ffdb268e614'&&
     window.isSecureContext&&location.origin==='https://shayan-kazeyami.github.io'&&/^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
     showVerifiedPreviewOption('narrow-corner-share')){
   const local=new AbortController(),cancel=()=>local.abort(ac.signal.reason);
@@ -315,7 +356,24 @@ async function selectWall(forceStock=false){
    console.warn('Optional Narrow corner reuse could not load; showing stock corner geometry.',err);
   }finally{clearTimeout(deadline);ac.signal.removeEventListener('abort',cancel);}
  }
- root=staged;scene.add(root);root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
+ if(m.id==='left'&&scopedHere){
+  const cases=[
+   ['left-039','leftNative039','./left-039.fb6e7f3f5302adf5.mjs','prepareLeft039',layer=>layer.set(true),'.039 bronze'],
+   ['left-n70','leftNativeN70','./left-n70.9cd7197c4f9fcf1a.mjs','prepareLeftN70',layer=>layer.attach(),'red valve']
+  ].filter(([flag])=>showVerifiedPreviewOption(flag));
+  const results=await Promise.all(cases.map(async ([,key,path,method,attach,label])=>({key,attach,label,
+   layer:await prepareScopedPreview({path,method,context,signal:ac.signal,current:currentScope})})));
+  if(!currentScope()){for(const {layer} of results)layer?.dispose();dispose(staged);return;}
+  const active=[];
+  for(const {key,attach,label,layer} of results){
+   if(layer)try{attach(layer);scopedPreview.push({layer,rendered:false});active.push(label);
+    document.documentElement.dataset[key]='active';continue;
+   }catch(err){layer.dispose();console.warn('Left exact preview fell back to stock.',err);}
+   document.documentElement.dataset[key]='stock';
+  }
+  if(active.length)e('label').textContent=m.label+' · '+active.join(' and ');
+ }
+ root=staged;scene.add(root);for(const owner of scopedPreview)owner.rendered=true;root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
@@ -336,7 +394,7 @@ async function selectWall(forceStock=false){
    if(serial===revision&&root===staged){console.warn('Right source finish held; reloading unmodified stock',err);return selectWall(true);}
   }
  }
- }catch(err){if(serial!==revision)return;removeNarrowCornerShare();clearRightFinishPending();removeGarageLeftReveal();rightFinish?.dispose();rightFinish=null;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ }catch(err){if(serial!==revision)return;removeScopedPreview();removeNarrowCornerShare();clearRightFinishPending();removeGarageLeftReveal();rightFinish?.dispose();rightFinish=null;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
