@@ -12,7 +12,7 @@ button,select{background:#31261d;color:var(--fg);border:1px solid var(--line);bo
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
-<header><div><strong>KAZEYAMI</strong><h1>Steampunk · All-wall 3D Preview</h1></div><div class="mid"><span>Camera off</span><a href="../demo/">Wall launcher</a></div></header>
+<header><div><strong>KAZEYAMI</strong><h1>Steampunk · All-wall 3D Preview</h1></div><div class="mid"><span>Camera off</span><a href="../demo/#scan">Seven-wall AR launcher</a></div></header>
 <main id="stage" tabindex="0" aria-label="3D model viewport">
 <div class="bar" aria-label="Scene controls">
 <div class="group"><select id="walls" aria-label="Wall"></select><button id="retry" type="button" hidden>Retry</button></div>
@@ -105,8 +105,7 @@ async function selectWall(forceStock=false){
  narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
- const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;
- if(m.id==='garage-right'){e('label').textContent='Garage Right · Current build';e('ar').hidden=true;status.textContent='Garage Right’s current camera-free build is not on this public page. Select another wall.';clearTimeout(timeout);return;}
+ const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
  status.textContent='Loading '+m.label+' · '+(model.bytes/1e6).toFixed(1)+' MB model'+(m.gzip.length?' plus textures and buffers…':'…');
  const tmp=[];const manager=new T.LoadingManager();let bad=false;
  manager.onError=()=>{bad=true;}; const map=new Map(); manager.setURLModifier(url=>map.get(new URL(url, location.href).href)??url);
