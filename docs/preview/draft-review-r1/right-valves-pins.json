@@ -1,0 +1,543 @@
+{
+  "excluded": [
+    "n0, n1 and all four n5655 gear instances; stock throughout and never written",
+    "merged inner carriers n2 through n17",
+    "all clock hands and pressure pointers",
+    "actuator roles",
+    "extra n5662 valve instances",
+    "lighting and particles"
+  ],
+  "gearHoldEvidence": {
+    "frozen-collision-receipt.json": "341363863e9af5c3196d4fb8c14ead5ba7e7864a57bc4fea145d96ac774ac953",
+    "rotor-continuous-receipt.json": "f234288e49d0b326addec6f5aad3e235136fd18d1a6eb0677c12bbb528ba9531"
+  },
+  "heldGearOccurrences": [
+    {
+      "sourceInstance": null,
+      "sourceNode": 0
+    },
+    {
+      "sourceInstance": null,
+      "sourceNode": 1
+    },
+    {
+      "sourceInstance": 0,
+      "sourceNode": 5655
+    },
+    {
+      "sourceInstance": 1,
+      "sourceNode": 5655
+    },
+    {
+      "sourceInstance": 2,
+      "sourceNode": 5655
+    },
+    {
+      "sourceInstance": 3,
+      "sourceNode": 5655
+    }
+  ],
+  "identity": {
+    "historicalDonorSHA": "1a0eed4ea649ea99fe7091a13f42a11737d1657d9b8525c3bace186801746206",
+    "receiverBytes": 6942003,
+    "receiverSHA": "f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf",
+    "receiverScene": 0,
+    "receiverUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-44/side-brick-isolated/material-v1/right-browser/group1-outside-brick/candidate-v1/wall.gltf",
+    "runtimeBytes": 774420,
+    "runtimeSHA": "644cbf9dd1c316db884012345cf2640e02c6aa85e360dbaf2747c75da97c0ebb",
+    "runtimeUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/right/bundle.js?v=644cbf9dd1c316db8840",
+    "sidecars": [
+      {
+        "decodedBytes": 49081468,
+        "decodedSHA": "892e47eef97add9334ec81049efa0141cd04f6c25ea9d63ff7f1f2508693151f",
+        "index": 0,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-25/right-wall-geometry-v1/geometry.bin.gz",
+        "transportBytes": 27190944,
+        "transportSHA": "d88ad546671dd4c64e2cdca851efbafbdcafe681008261c831e2202f0fe81d54"
+      },
+      {
+        "decodedBytes": 7452836,
+        "decodedSHA": "f3ffde52c45e2f209dd58cfb387aa374d8faaf5ea795295829a90c5a0ddaa254",
+        "index": 1,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-17/pressure-gauge-dial-source-bound-v1/01_LEFT_WALL/pressure-gauge-dial-source-bound-v1.glb",
+        "transportBytes": 7452836,
+        "transportSHA": "f3ffde52c45e2f209dd58cfb387aa374d8faaf5ea795295829a90c5a0ddaa254"
+      },
+      {
+        "decodedBytes": 222560,
+        "decodedSHA": "4bd0466f8e7b8274d6ae5d955bc7036853d45d48b9b9666d2fdc47a9dd49fe93",
+        "index": 2,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-27/right-instanced-wall-v1/instances.bin",
+        "transportBytes": 222560,
+        "transportSHA": "4bd0466f8e7b8274d6ae5d955bc7036853d45d48b9b9666d2fdc47a9dd49fe93"
+      },
+      {
+        "decodedBytes": 700848,
+        "decodedSHA": "231363d8d87df39e94ecc1df0d980137c5b2f1d60ce47b3a7daa30600f28d903",
+        "index": 3,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-33/industrial-level2-wall-comparison-v1/industrial-level2.bin",
+        "transportBytes": 700848,
+        "transportSHA": "231363d8d87df39e94ecc1df0d980137c5b2f1d60ce47b3a7daa30600f28d903"
+      },
+      {
+        "decodedBytes": 384,
+        "decodedSHA": "d899e28e1ce766acbab2a41d6dfce9cb048f61860524aa09183d6e8ed9078fbd",
+        "index": 4,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-44/side-walls/right/translations.bin",
+        "transportBytes": 384,
+        "transportSHA": "d899e28e1ce766acbab2a41d6dfce9cb048f61860524aa09183d6e8ed9078fbd"
+      },
+      {
+        "decodedBytes": 24,
+        "decodedSHA": "bc4a241bd868518e2db63de3a313c6d392cbb25b27f4c9c8852ff92762958c56",
+        "index": 5,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-44/side-walls/cluster-trial/right/cluster-translations.bin",
+        "transportBytes": 24,
+        "transportSHA": "bc4a241bd868518e2db63de3a313c6d392cbb25b27f4c9c8852ff92762958c56"
+      },
+      {
+        "decodedBytes": 9794880,
+        "decodedSHA": "ccb07b84bc0290786c358abb4dadc3f60c46af3ccade664bd330a7d61fc1f053",
+        "index": 6,
+        "publicUrl": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/stage/Models/delivery-wave-2026-10-26/reconstruction/continuation-44/side-brick-isolated/material-v1/right-cluster-with-relief/candidate-combined-normal-v1/brick-frozen-streams.bin.gz",
+        "transportBytes": 5264627,
+        "transportSHA": "1239d460b073bd9abecb3a6fdc831458332e1a9c66da9734e7abc949269d8d11"
+      }
+    ],
+    "targetDescriptor": {
+      "bytes": 683,
+      "sha256": "0bb9153dc412ece60791b7df6a0e269eaefda26733f769988613500c924d6ac4",
+      "url": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/image-targets/steampunk-right-wall-candidate.json"
+    },
+    "targetLuminance": {
+      "bytes": 391727,
+      "sha256": "23bc3c416d0ac3648d831b935f477d70a2d3e5685c1b84d6553aff43cfca3fa1",
+      "url": "https://shayan-kazeyami.github.io/steampunk-wall-ar/walls/image-targets/steampunk-right-wall-candidate_luminance.png"
+    },
+    "targetName": "steampunk-right-wall-candidate",
+    "targetType": "PLANAR",
+    "wallId": 2,
+    "wallKey": "right-wall"
+  },
+  "nodes": [
+    {
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "attributes": {
+            "normal": {
+              "count": 11779,
+              "itemSize": 3,
+              "shaFloat32LE": "fd136831b9079c994be462390bed7b9b7af20a13f50126f3c470883addd443a3"
+            },
+            "position": {
+              "count": 11779,
+              "itemSize": 3,
+              "shaFloat32LE": "bb9315d1f5cf2a798e1edc0410c695af2a419726e995f51c15877500eecaee98"
+            }
+          },
+          "indexSHA32le": "b40c80a4d41dea8cdd3e3850a25deca0d16475e83f804894718e68f1fbe394d3",
+          "indexedCount": 58851,
+          "materialIndex": 0,
+          "primitive": 0,
+          "sourceMaterialName": "Bronze procedural"
+        }
+      ],
+      "restMatrix": [
+        0.378083199262619,
+        -1.5596400559925172e-10,
+        9.9779190784801e-17,
+        0.0,
+        1.5596407498819076e-10,
+        0.3780830502510071,
+        -2.2535508037435648e-07,
+        0.0,
+        -6.977738305472719e-18,
+        2.306553312791948e-07,
+        0.38697537779808044,
+        0.0,
+        -0.25892603397369385,
+        0.11484446376562119,
+        0.02346050925552845,
+        1.0
+      ],
+      "sourceMesh": 0,
+      "sourceName": "capture_09 SPOKED GEAR V2.005",
+      "sourceNode": 0,
+      "translation": null
+    },
+    {
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "attributes": {
+            "normal": {
+              "count": 11779,
+              "itemSize": 3,
+              "shaFloat32LE": "fd136831b9079c994be462390bed7b9b7af20a13f50126f3c470883addd443a3"
+            },
+            "position": {
+              "count": 11779,
+              "itemSize": 3,
+              "shaFloat32LE": "bb9315d1f5cf2a798e1edc0410c695af2a419726e995f51c15877500eecaee98"
+            }
+          },
+          "indexSHA32le": "b40c80a4d41dea8cdd3e3850a25deca0d16475e83f804894718e68f1fbe394d3",
+          "indexedCount": 58851,
+          "materialIndex": 0,
+          "primitive": 0,
+          "sourceMaterialName": "Bronze procedural"
+        }
+      ],
+      "restMatrix": [
+        0.373752623796463,
+        -0.057060204446315765,
+        2.8838172738687717e-08,
+        0.0,
+        0.057060226798057556,
+        0.3737524747848511,
+        -2.237550091876983e-07,
+        0.0,
+        5.38493516444305e-09,
+        2.3084908207238186e-07,
+        0.38697537779808044,
+        0.0,
+        0.14168357849121094,
+        0.03420203924179077,
+        0.03441517800092697,
+        1.0
+      ],
+      "sourceMesh": 0,
+      "sourceName": "capture_09 SPOKED GEAR V2.007",
+      "sourceNode": 1,
+      "translation": null
+    },
+    {
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "attributes": {
+            "normal": {
+              "count": 104222,
+              "itemSize": 3,
+              "shaFloat32LE": "e3074a3dc81923cc869fc64cf2b3cad7acf99ea7fb4cd1db5d921894cbc30146"
+            },
+            "position": {
+              "count": 104222,
+              "itemSize": 3,
+              "shaFloat32LE": "9e53ceb09f87161e19aec4d348f7775dcc4da28e236f633e7ac2fff42299084a"
+            }
+          },
+          "indexSHA32le": "baf823231175d938b6fd3b578c214063840c4252eb07f86b195ef0713f68d24e",
+          "indexedCount": 150873,
+          "materialIndex": 0,
+          "primitive": 0,
+          "sourceMaterialName": "Bronze procedural"
+        }
+      ],
+      "restMatrix": [
+        0.2547106444835663,
+        -1.050712988837077e-10,
+        6.722017735207665e-17,
+        0.0,
+        1.0507133357817722e-10,
+        0.25471052527427673,
+        -1.518193215588326e-07,
+        0.0,
+        -4.592807441047073e-18,
+        1.518193215588326e-07,
+        0.25471052527427673,
+        0.0,
+        0.029265403747558594,
+        -0.0391538068652153,
+        0.024813394993543625,
+        1.0
+      ],
+      "sourceMesh": 5,
+      "sourceName": "C44_translation_repeats_5_0",
+      "sourceNode": 5655,
+      "translation": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.06847672164440155,
+          0.28673359751701355,
+          -1.1913249053918662e-08
+        ],
+        [
+          0.909967839717865,
+          0.28033962845802307,
+          -8.411550567188897e-09
+        ],
+        [
+          -1.6463181972503662,
+          -0.37710505723953247,
+          1.6549993375747363e-08
+        ]
+      ]
+    },
+    {
+      "primitiveCount": 2,
+      "primitives": [
+        {
+          "attributes": {
+            "normal": {
+              "count": 133227,
+              "itemSize": 3,
+              "shaFloat32LE": "1a2dfbd0b28fc1a052c98b1c9d9f5112c5ca183780c32caaa19b0eee972aeca7"
+            },
+            "position": {
+              "count": 133227,
+              "itemSize": 3,
+              "shaFloat32LE": "411b5613c6d6672b031f395f5a8d4f150a1280999b54ff7168864f9e70071f2e"
+            },
+            "uv": {
+              "count": 133227,
+              "itemSize": 2,
+              "shaFloat32LE": "3da829eef11378fc0ba1e35dad30dcb670f3fc03d5f6c98f3a3374e973175533"
+            }
+          },
+          "indexSHA32le": "770c7e668ca22b800a37be1183248e280dcb78961f3b1af6d62943907550a359",
+          "indexedCount": 61932,
+          "materialIndex": 6,
+          "motionPartition": {
+            "faceRanges": [
+              [
+                0,
+                20644
+              ]
+            ],
+            "movingIndexSHA32le": "770c7e668ca22b800a37be1183248e280dcb78961f3b1af6d62943907550a359",
+            "movingTriangleCount": 20644,
+            "staticIndexSHA32le": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "staticTriangleCount": 0
+          },
+          "primitive": 0,
+          "sourceMaterialName": "Red plastic"
+        },
+        {
+          "attributes": {
+            "normal": {
+              "count": 133227,
+              "itemSize": 3,
+              "shaFloat32LE": "1a2dfbd0b28fc1a052c98b1c9d9f5112c5ca183780c32caaa19b0eee972aeca7"
+            },
+            "position": {
+              "count": 133227,
+              "itemSize": 3,
+              "shaFloat32LE": "411b5613c6d6672b031f395f5a8d4f150a1280999b54ff7168864f9e70071f2e"
+            },
+            "uv": {
+              "count": 133227,
+              "itemSize": 2,
+              "shaFloat32LE": "3da829eef11378fc0ba1e35dad30dcb670f3fc03d5f6c98f3a3374e973175533"
+            }
+          },
+          "indexSHA32le": "f6b1a3360a699461423cbb74ead34afa4f28eb8e109c1a8445c518982f6556a0",
+          "indexedCount": 499584,
+          "materialIndex": 0,
+          "motionPartition": {
+            "faceRanges": [
+              [
+                140320,
+                166528
+              ]
+            ],
+            "movingIndexSHA32le": "4626f1d063b889ed5f3ddc138ba7cbb89c035aaab86962a6735e602268cf3975",
+            "movingTriangleCount": 26208,
+            "staticIndexSHA32le": "162820cc3eb7a247f7c5a3295122b22721449cf3b5be13679d5f8ce8b0d31e88",
+            "staticTriangleCount": 140320
+          },
+          "primitive": 1,
+          "sourceMaterialName": "Bronze procedural"
+        }
+      ],
+      "restMatrix": [
+        0.07449223101139069,
+        -3.0728971450733056e-11,
+        1.9659098692735377e-17,
+        0.0,
+        3.072898185907391e-11,
+        0.0744922012090683,
+        -4.4400820797818596e-08,
+        0.0,
+        -1.343204519792316e-18,
+        4.4400820797818596e-08,
+        0.0744922012090683,
+        0.0,
+        -0.28351056575775146,
+        -0.15204676985740662,
+        0.005483204033225775,
+        1.0
+      ],
+      "sourceMesh": 24,
+      "sourceName": "capture_Industrial Valve.009",
+      "sourceNode": 49,
+      "translation": null
+    },
+    {
+      "primitiveCount": 1,
+      "primitives": [
+        {
+          "attributes": {
+            "normal": {
+              "count": 81185,
+              "itemSize": 3,
+              "shaFloat32LE": "0b156286ab3edd2b0b6725cf024565db09dbe9a0620f35c960cb3dba54f12bac"
+            },
+            "position": {
+              "count": 81185,
+              "itemSize": 3,
+              "shaFloat32LE": "611d553b8d06ef606bf7821e782fdf53878765cfb4ac933b827c980748a8b428"
+            },
+            "uv": {
+              "count": 81185,
+              "itemSize": 2,
+              "shaFloat32LE": "951cfd148b7153dec367637f8d2b1b9c13ba69f96a5b1df7738f0b5ade4426bf"
+            }
+          },
+          "indexSHA32le": "c6a954322ff268d10a8edb4935ce8b0cea16aa94f7a83438eb7208ee9646a2db",
+          "indexedCount": 242418,
+          "materialIndex": 6,
+          "motionPartition": {
+            "faceRanges": [
+              [
+                2586,
+                25650
+              ],
+              [
+                76522,
+                76538
+              ],
+              [
+                76546,
+                77746
+              ],
+              [
+                78114,
+                78482
+              ],
+              [
+                78502,
+                80806
+              ]
+            ],
+            "movingIndexSHA32le": "ca52daaf75dab7eb8922f71d595340bfd96cf7841716cb760cf3a2cbf5f48db4",
+            "movingTriangleCount": 26952,
+            "staticIndexSHA32le": "6a604431d5af347f897b96c15ffeb4f2c746467a8d58c54e80711eade402affa",
+            "staticTriangleCount": 53854
+          },
+          "primitive": 0,
+          "sourceMaterialName": "Red plastic"
+        }
+      ],
+      "restMatrix": [
+        0.22242985665798187,
+        -9.175507575953645e-11,
+        5.870102437105832e-17,
+        0.0,
+        -5.8876665215606425e-24,
+        -1.4230120370939403e-07,
+        -0.2224297672510147,
+        0.0,
+        9.175511045400597e-11,
+        0.2224297672510147,
+        -1.4230120370939403e-07,
+        0.0,
+        0.37672412395477295,
+        -0.09598524868488312,
+        0.01774396374821663,
+        1.0
+      ],
+      "sourceMesh": 36,
+      "sourceName": "capture_Valve.006",
+      "sourceNode": 5630,
+      "translation": null
+    }
+  ],
+  "scope": "Right Side valves only from the exact full scanner model. Six stock gears read-only, motion held; no spark/steam, tracked hardware, physical or deployment proof.",
+  "valveRoles": [
+    {
+      "allWeldedComponents": 14,
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "bounds": [
+        [
+          -0.28810980916023254,
+          -0.2881099581718445,
+          0.6059579253196716
+        ],
+        [
+          0.2881099283695221,
+          0.28810977935791016,
+          0.690531313419342
+        ]
+      ],
+      "completeWeldedWheelTriangleCounts": [
+        20644,
+        26208
+      ],
+      "name": "valve-left-wheel",
+      "rootPivot": [
+        -0.28351056575775146,
+        -0.15204676985740662,
+        0.005483204033225775
+      ],
+      "side": "left",
+      "sign": -1,
+      "sourceMesh": 24,
+      "sourceNode": 49,
+      "staticName": "valve-left-stock-shell",
+      "stockShellTriangleCounts": [
+        0,
+        140320
+      ],
+      "unchangedWholeAssemblyRest": true
+    },
+    {
+      "allWeldedComponents": 8,
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "bounds": [
+        [
+          -0.09053302556276321,
+          -0.16629694402217865,
+          -0.09499286115169525
+        ],
+        [
+          0.09053312987089157,
+          -0.1405491679906845,
+          0.09499270468950272
+        ]
+      ],
+      "completeWeldedWheelTriangleCounts": [
+        26952
+      ],
+      "name": "valve-right-wheel",
+      "rootPivot": [
+        0.37672412395477295,
+        -0.09598524868488312,
+        0.01774396374821663
+      ],
+      "side": "right",
+      "sign": 1,
+      "sourceMesh": 36,
+      "sourceNode": 5630,
+      "staticName": "valve-right-stock-shell",
+      "stockShellTriangleCounts": [
+        53854
+      ],
+      "unchangedWholeAssemblyRest": true
+    }
+  ],
+  "version": 2
+}
