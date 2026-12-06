@@ -61,6 +61,105 @@ c187Fx.addEventListener('change',()=>{
  catch(err){console.warn('Garage Right original effects reverted to off.',err);c187Fx.value=garageRightC187.fx('off');}
 });
 let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,narrowCornerShare=null,garageLeftReveal=null,rightFinish=null;
+const DRIVEWAY_REVIEW_SHA='4ed8086fd426cae2e5b57349367459b77a5b5ccfbc901b2514fef65d85f63534';
+let drivewayMotion=null,drivewayMotionButton=null,drivewayMotionGroup=null,reducedDriveway=null,removeDrivewayListeners=null;
+function drivewayMotionRequested(wallId){
+ const u=new URL(location.href),q=u.searchParams;
+ return wallId==='driveway'&&window.isSecureContext&&location.origin==='https://shayan-kazeyami.github.io'&&
+   /^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(u.pathname)&&
+   q.getAll('wall').length===1&&q.get('wall')==='driveway'&&
+   q.getAll('driveway-motion').length===1&&q.get('driveway-motion')==='1';
+}
+function refreshDrivewayButton(){
+ if(!drivewayMotionButton)return;
+ const playing=!!drivewayMotion?.playing;
+ drivewayMotionButton.textContent=playing?'Stop motion':'Play motion';
+ drivewayMotionButton.ariaPressed=String(playing);
+ drivewayMotionButton.disabled=!!reducedDriveway?.matches||document.hidden;
+}
+function removeDrivewayMotion(){
+ const owner=drivewayMotion;drivewayMotion=null;
+ removeDrivewayListeners?.();removeDrivewayListeners=null;
+ drivewayMotionGroup?.remove();drivewayMotionGroup=null;drivewayMotionButton=null;reducedDriveway=null;
+ if(owner)try{owner.dispose();}catch(err){console.warn('Driveway motion reset held.',err);}
+ delete document.documentElement.dataset.drivewayMotion;
+}
+async function attachDrivewayMotion({m,model,gltf,data,ac,staged,serial}){
+ const rootIsCurrent=()=>serial===revision&&root===staged&&!ac.signal.aborted&&drivewayMotionRequested(m.id);
+ if(model.sha256!==DRIVEWAY_REVIEW_SHA||!rootIsCurrent())return;
+ const local=new AbortController(), abort=()=>local.abort(ac.signal.reason);
+ const deadline=setTimeout(()=>local.abort('Driveway motion module timeout'),4500);
+ ac.signal.addEventListener('abort',abort,{once:true});
+ let owner=null, moduleURL=null;
+ // This is optional and begins only after the existing verified wall has mounted.
+ document.documentElement.dataset.drivewayMotion='loading';
+ try{
+   const bytes=await checked('./driveway-motion-preview.7f9cf3461e72c439.mjs',local.signal,12802,'7f9cf3461e72c439b2240efd1433f09c7c8cfb8623bacd008272e29dd4865b3c');
+   if(local.signal.aborted||!rootIsCurrent())return;
+   moduleURL=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+   const kit=await import(moduleURL);
+   if(local.signal.aborted||!rootIsCurrent())return;
+   owner=await kit.prepareDrivewayPreview({T,gltf,wallId:m.id,modelSha:model.sha256,body:data,href:location.href,
+     signal:local.signal,isCurrent:rootIsCurrent});
+   if(local.signal.aborted||!rootIsCurrent()){owner.dispose();return;}
+   const bar=stage.querySelector('.bar');
+   if(!bar)throw Error('Ready Driveway viewport has no control bar');
+   drivewayMotion=owner;reducedDriveway=matchMedia('(prefers-reduced-motion: reduce)');
+   drivewayMotionGroup=document.createElement('div');drivewayMotionGroup.className='group';
+   drivewayMotionButton=document.createElement('button');drivewayMotionButton.type='button';drivewayMotionButton.id='driveway-motion-control';
+   const reset=()=>{
+     if(drivewayMotion!==owner)return;
+     owner.stop();refreshDrivewayButton();dirty=true;
+     document.documentElement.dataset.drivewayMotion=reducedDriveway?.matches?'reduced':'off';
+   };
+   drivewayMotionButton.onclick=()=>{
+     if(!rootIsCurrent()||drivewayMotion!==owner)return;
+     if(owner.playing)reset();
+     else if(owner.play({visible:!document.hidden,reduced:!!reducedDriveway?.matches})){
+       refreshDrivewayButton();dirty=true;document.documentElement.dataset.drivewayMotion='playing';
+     }
+   };
+   const visibility=()=>{if(document.hidden)reset();else refreshDrivewayButton();};
+   const onReduction=()=>{reset();};
+   const media=reducedDriveway;
+   removeDrivewayListeners=()=>{
+     media.removeEventListener('change',onReduction);
+     document.removeEventListener('visibilitychange',visibility);
+     window.removeEventListener('pagehide',reset);
+     renderer.domElement.removeEventListener('webglcontextlost',reset);
+   };
+   media.addEventListener('change',onReduction);
+   document.addEventListener('visibilitychange',visibility);
+   window.addEventListener('pagehide',reset);
+   renderer.domElement.addEventListener('webglcontextlost',reset);
+   drivewayMotionGroup.append(drivewayMotionButton);bar.append(drivewayMotionGroup);reset();
+ }catch(err){
+   if(drivewayMotion===owner&&owner)removeDrivewayMotion();else owner?.dispose();
+   if(rootIsCurrent()){
+     document.documentElement.dataset.drivewayMotion='stock';
+     console.warn('Optional Driveway motion held; showing the unchanged wall.',err);
+   }
+ }finally{
+   clearTimeout(deadline);ac.signal.removeEventListener('abort',abort);
+   if(moduleURL)URL.revokeObjectURL(moduleURL);
+   if(local.signal.aborted&&rootIsCurrent()&&document.documentElement.dataset.drivewayMotion==='loading')
+     document.documentElement.dataset.drivewayMotion='stock';
+ }
+}
+function driveMotionPaint(now){
+ const owner=drivewayMotion;
+ if(!owner?.playing)return;
+ try{
+   if(owner.paint(now,{visible:!document.hidden,reduced:!!reducedDriveway?.matches}))dirty=true;
+   if(!owner.playing){
+     refreshDrivewayButton();dirty=true;
+     document.documentElement.dataset.drivewayMotion=reducedDriveway?.matches?'reduced':'off';
+   }
+ }catch(err){
+   removeDrivewayMotion();dirty=true;document.documentElement.dataset.drivewayMotion='stock';
+   console.warn('Driveway motion reverted to the stock model.',err);
+ }
+}
 const scopedPreview=[];
 function removeScopedPreview(){
  for(const entry of scopedPreview.splice(0).reverse())try{entry.layer.dispose(entry.rendered);}catch(err){console.warn('Optional preview cleanup',err);}
@@ -145,6 +244,7 @@ async function selectWall(forceStock=false){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
  removeC187();
+ if(drivewayMotion||document.documentElement.dataset.drivewayMotion)removeDrivewayMotion();
  removeScopedPreview();
  rightFinish?.dispose();rightFinish=null;
  clearRightFinishPending();rightFinishAnnouncement.textContent='';
@@ -153,7 +253,7 @@ async function selectWall(forceStock=false){
  narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
- const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Published model');e('ar').href=m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
+ const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Published model');e('ar').href=drivewayMotionRequested(m.id)?m.ar+'&driveway-motion=1':m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
  if(m.id==='garage-right'&&forceStock!==true&&window.isSecureContext&&
     /^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
     model.sha256==='70df4dfefdaee2e4626b7acc8fd1d7260e0a52016c9e43ed686fcfaa45c22b35'){
@@ -377,6 +477,7 @@ async function selectWall(forceStock=false){
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
+ if(drivewayMotionRequested(m.id))void attachDrivewayMotion({m,model,gltf,data,ac,staged,serial});
  if(m.id==='right'&&(forceStock===true||(rightWanted&&!rightPort)))showRightFinishHeld();
  if(rightPort){
   status.setAttribute('data-right-finish-pending','');status.textContent='Applying source finish…';
@@ -394,7 +495,7 @@ async function selectWall(forceStock=false){
    if(serial===revision&&root===staged){console.warn('Right source finish held; reloading unmodified stock',err);return selectWall(true);}
   }
  }
- }catch(err){if(serial!==revision)return;removeScopedPreview();removeNarrowCornerShare();clearRightFinishPending();removeGarageLeftReveal();rightFinish?.dispose();rightFinish=null;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ }catch(err){if(serial!==revision)return;if(drivewayMotion||document.documentElement.dataset.drivewayMotion)removeDrivewayMotion();removeScopedPreview();removeNarrowCornerShare();clearRightFinishPending();removeGarageLeftReveal();rightFinish?.dispose();rightFinish=null;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
@@ -412,7 +513,7 @@ try{
  e('orbit').onclick=()=>mode(false);e('pan').onclick=()=>mode(true);e('out').onclick=()=>zoom(1.24);e('in').onclick=()=>zoom(1/1.24);e('frame').onclick=()=>{e('axis').value='iso';axis('iso');};e('axis').onchange=()=>{if(e('axis').value!=='free')axis(e('axis').value);};
  e('retry').onclick=selectWall;select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('wall',select.value);history.replaceState(null,'',u);selectWall();};
  stage.addEventListener('keydown',ev=>{if(ev.target!==stage)return;if(ev.key==='+'||ev.key==='='){ev.preventDefault();zoom(1/1.24);}else if(ev.key==='-'){ev.preventDefault();zoom(1.24);}else if(ev.key==='0'){ev.preventDefault();e('frame').click();}});
- function render(){requestAnimationFrame(render);if(!root)return;orbit.update();if(!dirty)return;dirty=false;if(garageLeftOpaque){try{garageLeftOpaque.beforeDraw(camera);}catch(err){removeGarageLeftOpaque();document.documentElement.dataset.garageLeftOpaque='stock-unavailable';console.warn('Garage Left opaque review reverted to stock.',err);}}if(rightFinish)try{rightFinish.draw(camera);}catch(e){rightFinish.dispose();rightFinish=null;showRightFinishHeld();renderer.render(scene,camera);console.warn(e);}else renderer.render(scene,camera);e('stats').textContent=renderer.info.render.calls+' draws · '+renderer.info.render.triangles.toLocaleString()+' triangles';}
+ function render(now){requestAnimationFrame(render);if(!root)return;orbit.update();if(drivewayMotion)driveMotionPaint(now);if(!dirty)return;dirty=false;if(garageLeftOpaque){try{garageLeftOpaque.beforeDraw(camera);}catch(err){removeGarageLeftOpaque();document.documentElement.dataset.garageLeftOpaque='stock-unavailable';console.warn('Garage Left opaque review reverted to stock.',err);}}if(rightFinish)try{rightFinish.draw(camera);}catch(e){rightFinish.dispose();rightFinish=null;showRightFinishHeld();renderer.render(scene,camera);console.warn(e);}else renderer.render(scene,camera);e('stats').textContent=renderer.info.render.calls+' draws · '+renderer.info.render.triangles.toLocaleString()+' triangles';}
  mode(false);enabled(false);requestAnimationFrame(render);requestAnimationFrame(selectWall);
 }catch(err){enabled(false);status.textContent='3D could not start in this browser. Try a WebGL-capable browser. '+err.message;}
 </script></body></html>

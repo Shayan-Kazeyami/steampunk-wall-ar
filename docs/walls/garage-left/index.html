@@ -6,7 +6,21 @@
 <script src="external/scripts/8frame-1.5.0.min.js"></script>
 <script src="external/xr/xr.js" async data-preload-chunks="slam"></script>
 <script src="external/xrextras/xrextras.js"></script>
-<script src="garage-left.js" integrity="sha256-GMRwaP028RAnq6ZLiCDY77PhPqcSYjMlRCy6RD+VADg=" data-bundle-sha256="18c47068fd36f11027aba64b8820d8efb3e13ea712623325442cba443f950038"></script>
+<script>
+(() => {
+ function allowGarageLeftTest(){
+  const flags=new URLSearchParams(location.search), on=flags.getAll('garage-left-valve-test');
+  if (!isSecureContext || location.origin!=='https://shayan-kazeyami.github.io' ||
+      !['/steampunk-wall-ar/walls/garage-left/','/steampunk-wall-ar/walls/garage-left/index.html'].includes(location.pathname) ||
+      on.length!==1 || on[0]!=='1' || (flags.has('garage-left-valve-motion')||flags.has('garage-left-one-tap-private'))) return null;
+  const selectors = flags.getAll('wall');
+  if (selectors.length !== 1 || selectors[0] !== 'garage-left')
+    return null;
+  return true;
+ }
+ document.write(allowGarageLeftTest() === true ? "<script src=\"garage-left.one-tap.test.2a101f73f20a54577252babab6d0eba23ac31854a0ee5298357a6cb9296f87f0.js\" integrity=\"sha256-KhAfc/IKVFdyUrq6ttDrojrDGFSg7lKYNXpsuSlvh/A=\" data-bundle-sha256=\"2a101f73f20a54577252babab6d0eba23ac31854a0ee5298357a6cb9296f87f0\"><\/script>" : "<script src=\"garage-left.js\" integrity=\"sha256-GMRwaP028RAnq6ZLiCDY77PhPqcSYjMlRCy6RD+VADg=\" data-bundle-sha256=\"18c47068fd36f11027aba64b8820d8efb3e13ea712623325442cba443f950038\"><\/script>");
+})();
+</script>
 </head><body>
 <img id="garage-cover" src="assets/garage-left.jpg" alt="Garage Left reference artwork">
 <header id="garage-brand"><h1>Garage Left</h1></header>
