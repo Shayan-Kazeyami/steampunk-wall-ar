@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JZ Light Show · Left Side</title>
+  <link rel="icon" href="data:,">
+  <script src="/steampunk-wall-ar/external/scripts/8frame-1.5.0.min.js"></script>
+  <script src="/steampunk-wall-ar/external/xr/xr.js" async data-preload-chunks="slam"></script>
+  <script src="/steampunk-wall-ar/external/landing-page/landing-page.js"></script>
+  <script src="/steampunk-wall-ar/external/xrextras/xrextras.js"></script>
+</head>
+<body style="margin:0;width:100%;height:100%;background:#15120f;overflow:hidden">
+  <div id="ui" style="position:fixed;inset:0;z-index:5;pointer-events:none"></div>
+  <script>
+(()=>{
+function routeGate(locationLike){
+ const prefix='/steampunk-wall-ar/walls/left/';
+ const raw=locationLike.href.slice(locationLike.origin.length+locationLike.pathname.length);
+ const frag=raw.indexOf('#'), query=frag<0?raw:raw.slice(0,frag), hash=frag<0?'':raw.slice(frag);
+ const pieces=query.startsWith('?')?query.slice(1).split('&'):[];
+ const token='left-r38-fx=1';
+ const enabled=locationLike.origin==='https://shayan-kazeyami.github.io'&&locationLike.pathname===prefix+'r38-effects-test.html'&&
+   pieces.filter(x=>x===token).length===1&&new URLSearchParams(query).getAll('left-r38-fx').length===1;
+ const legacy=enabled?pieces.filter(x=>x!==token):pieces;
+ const legacyQuery=enabled?(legacy.length?'?'+legacy.join('&'):''):query;
+ return {enabled,stock:prefix+'index.html'+legacyQuery+hash,legacyQuery};
+}
+
+ const decision=routeGate(location);
+ if(!decision.enabled){location.replace(decision.stock);return}
+ window.__kzLeftNativeR38Fallback=()=>location.replace(decision.stock);
+ document.write("<script src=\"bundle.left-r38-test.937eddc5205dbbd836f5b004c670b9b43267453e0391014cca74bee75ff1b6e6.js\" integrity=\"sha256-k37dxSBdu9g29bAExnC5tDJnRT4DkQFMynS+51/xtuY=\" data-bundle-sha256=\"937eddc5205dbbd836f5b004c670b9b43267453e0391014cca74bee75ff1b6e6\" onerror=\"window.__kzLeftNativeR38Fallback?.()\"><\/script>");
+})();
+</script>
+  <a-scene embedded renderer="colorManagement:true;antialias:true;precision:high;maxCanvasWidth:4096;maxCanvasHeight:4096;physicallyCorrectLights:true" light="defaultLightsEnabled:false" gltf-model="dracoDecoderPath: /steampunk-wall-ar/walls/draco/" style="position:fixed;inset:0;width:100%;height:100%" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" steampunk-coordinator>
+    <a-camera id="main-camera" position="0 0 2" look-controls="enabled:false" wasd-controls="enabled:false"></a-camera>
+  </a-scene>
+</body>
+</html>
