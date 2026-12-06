@@ -37,7 +37,7 @@ for (const m of maps) select.add(new Option(m.label,m.id));
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
-let narrowPreview=null,drivewayPreview=null;
+let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null;
 const AX={iso:[.4,.17,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.00001],bottom:[0,-1,.00001]};
 function dispose(object){
  if(!object)return;const g=new Set(),m=new Set(),tex=new Set();
@@ -73,7 +73,7 @@ async function checked(url,signal,n,sha){
 async function selectWall(){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
- narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
+ narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
  const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;
@@ -129,11 +129,29 @@ async function selectWall(){
    console.warn('Optional wall border could not load.',err);
   }finally{clearTimeout(gate);ac.signal.removeEventListener('abort',cancel);}
  }
+ if(m.id==='narrow'){
+  const ctrl=new AbortController();const stop=()=>ctrl.abort(ac.signal.reason);
+  ac.signal.addEventListener('abort',stop,{once:true});
+  const timer=setTimeout(()=>ctrl.abort('clip load timeout'),5000);let owner=null;
+  try{
+   const aborted=new Promise((_,reject)=>ctrl.signal.addEventListener('abort',()=>reject(Error('Clip load stopped.')),{once:true}));
+   const [kit,registry]=await Promise.race([Promise.all([import('./narrow-pipe-inst/pilot.mjs'),checked('./narrow-pipe-inst/clip-registry.json',ctrl.signal,700,'5046ec46985c5f116f9fbffa4954dc094b42bfdf03da2b844b3865bd5ab20890')]),aborted]);
+   if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+   owner=await kit.prepare(gltf,data,renderer,registry);
+   if(serial!==revision||ac.signal.aborted){owner.remove();dispose(staged);return;}
+   if(ctrl.signal.aborted)throw Error('Clip geometry check timed out.');
+   narrowClipOwner=owner;e('label').textContent+=' · Shared border clip geometry';
+  }catch(err){
+   if(owner)owner.remove();
+   if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
+   e('label').textContent+=' · Stock border clips';console.warn('Optional Narrow clip reuse could not load.',err);
+  }finally{clearTimeout(timer);ac.signal.removeEventListener('abort',stop);}
+ }
  root=staged;scene.add(root);root.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(root);
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
- }catch(err){if(serial!==revision)return;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ }catch(err){if(serial!==revision)return;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
