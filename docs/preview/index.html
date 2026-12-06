@@ -17,7 +17,7 @@ html[data-garage-right-c187] #stage>canvas[hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
-<header><div><strong>KAZEYAMI</strong><h1>Steampunk · All-wall 3D Preview</h1></div><div class="mid"><span>Camera off</span><a href="../demo/#scan">Seven-wall AR launcher</a></div></header>
+<header><div><strong>KAZEYAMI</strong><h1>Steampunk · All-wall 3D Preview</h1></div><div class="mid"><span>Verified 3D builds · Camera off</span><a href="../demo/#scan">Seven-wall AR launcher</a></div></header>
 <main id="stage" tabindex="0" aria-label="3D model viewport">
 <div class="bar" aria-label="Scene controls">
 <div class="group"><select id="walls" aria-label="Wall"></select><button id="retry" type="button" hidden>Retry</button></div>
@@ -40,6 +40,10 @@ const e=id=>document.getElementById(id);
 const maps=JSON.parse(e('assetmap').textContent), stage=e('stage'), select=e('walls'), status=e('status');
 const controls=['orbit','pan','out','in','frame','axis'].map(e);
 for (const m of maps) select.add(new Option(m.label,m.id));
+function showVerifiedPreviewOption(name){
+ const options=new URL(location.href).searchParams.getAll(name);
+ return options.length===0||(options.length===1&&options[0]==='1');
+}
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
@@ -127,7 +131,7 @@ async function selectWall(forceStock=false){
  narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
  renderer.domElement.hidden=true;e('stats').textContent='';e('retry').hidden=true;
- const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Stock');e('ar').href=m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
+ const model=m.model;e('label').textContent=m.label+(m.id==='garage-right'?' · C169 public build':m.id==='garage-left'?' · V10':' · Published model');e('ar').href=m.ar;e('ar').hidden=!m.ar;e('ar').textContent='Open '+m.label+' AR';
  if(m.id==='garage-right'&&forceStock!==true&&window.isSecureContext&&
     /^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
     model.sha256==='70df4dfefdaee2e4626b7acc8fd1d7260e0a52016c9e43ed686fcfaa45c22b35'){
@@ -176,7 +180,7 @@ async function selectWall(forceStock=false){
  let rightPort=null,rightImageGate=null;
  const rightWanted=forceStock!==true&&m.id==='right'&&model.sha256==='f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf'&&window.isSecureContext&&
   location.origin==='https://shayan-kazeyami.github.io'&&/^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
-  new URL(location.href).searchParams.get('right-source-finish')==='1';
+  showVerifiedPreviewOption('right-source-finish');
  try {
  if(rightWanted)try{
   rightPort=await import('./right-finish-v1/mount.mjs');
@@ -225,7 +229,7 @@ async function selectWall(forceStock=false){
    console.warn('Optional Garage Left reveal unavailable; showing the original model.',err);
   }finally{clearTimeout(deadline);ac.signal.removeEventListener('abort',cancel);}
  }
- if(m.id==='garage-left'&&garageLeftReveal&&new URL(location.href).searchParams.get('garage-left-opaque')==='1'){
+ if(m.id==='garage-left'&&garageLeftReveal&&showVerifiedPreviewOption('garage-left-opaque')){
   const opt=new AbortController(),cancel=()=>opt.abort(ac.signal.reason);
   const deadline=setTimeout(()=>opt.abort('Garage Left opaque review timeout'),5000);
   ac.signal.addEventListener('abort',cancel,{once:true});
@@ -233,7 +237,7 @@ async function selectWall(forceStock=false){
   try{
    if(ac.signal.aborted){dispose(staged);return;}
    const stop=new Promise((_,reject)=>opt.signal.addEventListener('abort',()=>reject(Error('Garage Left opaque review unavailable')),{once:true}));
-   const mod=await Promise.race([import('./garage-left-opaque-v10.mjs'),stop]);
+   const mod=await Promise.race([import('./garage-left-opaque-v10-default-73abcf80d877.mjs'),stop]);
    if(serial!==revision||ac.signal.aborted){dispose(staged);return;}
    if(opt.signal.aborted||model.sha256!==mod.MODEL_SHA)throw Error('Wrong Garage Left opaque asset');
    owner=mod.mountGarageLeftOpaquePublicReview({T,gltf,renderer,verifiedHash:model.sha256});
@@ -291,7 +295,7 @@ async function selectWall(forceStock=false){
  }
  if(m.id==='narrow'&&model.sha256==='678d67aa84f456adcb35759a734847aba98963d1d48788115d640ffdb268e614'&&
     window.isSecureContext&&location.origin==='https://shayan-kazeyami.github.io'&&/^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
-    new URL(location.href).searchParams.get('narrow-corner-share')==='1'){
+    showVerifiedPreviewOption('narrow-corner-share')){
   const local=new AbortController(),cancel=()=>local.abort(ac.signal.reason);
   const deadline=setTimeout(()=>local.abort('corner share timeout'),5000);
   ac.signal.addEventListener('abort',cancel,{once:true});let stagedCorner=null;
