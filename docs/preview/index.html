@@ -37,7 +37,7 @@ for (const m of maps) select.add(new Option(m.label,m.id));
 const choice=new URL(location.href).searchParams.get('wall');
 if(maps.some(x=>x.id===choice))select.value=choice;else select.value='garage-left';
 let renderer, scene, camera, orbit, draco, root, bounds, active=null, revision=0, dirty=true;
-let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,garageLeftReveal=null;
+let narrowPreview=null,drivewayPreview=null,narrowClipOwner=null,garageLeftReveal=null,rightFinish=null;
 function removeGarageLeftReveal(){
  garageLeftReveal?.remove();garageLeftReveal=null;
  delete document.documentElement.dataset.garageLeftReveal;
@@ -74,9 +74,10 @@ async function checked(url,signal,n,sha){
  if(sha){const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');if(actual!==sha)throw Error('Downloaded model does not match the selected revision.');}
  return b;
 }
-async function selectWall(){
+async function selectWall(forceStock=false){
  if(!renderer)return; const m=maps.find(x=>x.id===select.value); const serial=++revision;active?.abort();const ac=new AbortController();active=ac;
  const timeout=setTimeout(()=>ac.abort('timeout'),90000);
+ rightFinish?.dispose();rightFinish=null;
  removeGarageLeftReveal();
  narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;
  if(root){scene.remove(root);dispose(root);root=null;}bounds=null;enabled(false);dirty=true;
@@ -87,7 +88,16 @@ async function selectWall(){
  const tmp=[];const manager=new T.LoadingManager();let bad=false;
  manager.onError=()=>{bad=true;}; const map=new Map(); manager.setURLModifier(url=>map.get(new URL(url, location.href).href)??url);
  const loader=new GLTFLoader(manager).setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+ let rightPort=null,rightImageGate=null;
+ const rightWanted=forceStock!==true&&m.id==='right'&&model.sha256==='f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf'&&window.isSecureContext&&
+  location.origin==='https://shayan-kazeyami.github.io'&&/^\/steampunk-wall-ar\/preview\/(index\.html)?$/.test(location.pathname)&&
+  new URL(location.href).searchParams.get('right-source-finish')==='1';
  try {
+ if(rightWanted)try{
+  rightPort=await import('./right-finish-v1/mount.mjs');
+  if(serial!==revision||ac.signal.aborted)return;
+  rightImageGate=rightPort.armRightSerialImages(loader,ac.signal);
+ }catch(e){rightPort=null;console.warn('Right source finish unavailable; using stock',e);}
  let data,base;
  if(model.parts){
   const parts=await Promise.all(model.parts.map(p=>checked(p.url,ac.signal,p.bytes,p.sha256)));
@@ -178,7 +188,21 @@ async function selectWall(){
  if(bounds.isEmpty())throw Error('No renderable geometry was found.');
  e('axis').value='iso';axis('iso');enabled(true);
  renderer.domElement.hidden=false;status.textContent='';dirty=true;
- }catch(err){if(serial!==revision)return;removeGarageLeftReveal();narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
+ if(forceStock===true&&m.id==='right')e('label').textContent=m.label+' – Stock finish; source preview held';
+ if(rightPort){
+  try{
+   const candidate=await rightPort.mount({T,GLTFLoader,gltf,data,base,renderer,scene,camera,root:staged,
+    current:()=>serial===revision&&root===staged,signal:ac.signal,imageGate:rightImageGate});
+   if(serial!==revision||ac.signal.aborted||root!==staged){candidate.dispose();return;}
+   rightFinish=candidate;
+   const info=candidate.readback();
+   e('label').textContent=m.label+' – Source finish preview'+(info.secondHold?' (.029 not loaded)':'');
+   dirty=true;
+  }catch(err){
+   if(serial===revision&&root===staged){console.warn('Right source finish held; reloading unmodified stock',err);return selectWall(true);}
+  }
+ }
+ }catch(err){if(serial!==revision)return;removeGarageLeftReveal();rightFinish?.dispose();rightFinish=null;narrowClipOwner?.remove();narrowClipOwner=null;narrowPreview?.remove();narrowPreview=null;drivewayPreview?.remove();drivewayPreview=null;if(root){scene.remove(root);dispose(root);root=null;}bounds=null;
   status.textContent=m.label+' 3D is unavailable. '+(ac.signal.reason==='timeout'?'The model took too long to load.':err.message||'A required file did not load.')+' Select another wall or retry.';
   e('retry').hidden=false;dirty=true;
  }finally{clearTimeout(timeout);for(const u of tmp)URL.revokeObjectURL(u);}
@@ -196,7 +220,7 @@ try{
  e('orbit').onclick=()=>mode(false);e('pan').onclick=()=>mode(true);e('out').onclick=()=>zoom(1.24);e('in').onclick=()=>zoom(1/1.24);e('frame').onclick=()=>{e('axis').value='iso';axis('iso');};e('axis').onchange=()=>{if(e('axis').value!=='free')axis(e('axis').value);};
  e('retry').onclick=selectWall;select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('wall',select.value);history.replaceState(null,'',u);selectWall();};
  stage.addEventListener('keydown',ev=>{if(ev.target!==stage)return;if(ev.key==='+'||ev.key==='='){ev.preventDefault();zoom(1/1.24);}else if(ev.key==='-'){ev.preventDefault();zoom(1.24);}else if(ev.key==='0'){ev.preventDefault();e('frame').click();}});
- function render(){requestAnimationFrame(render);if(!root)return;orbit.update();if(!dirty)return;dirty=false;renderer.render(scene,camera);e('stats').textContent=renderer.info.render.calls+' draws · '+renderer.info.render.triangles.toLocaleString()+' triangles';}
+ function render(){requestAnimationFrame(render);if(!root)return;orbit.update();if(!dirty)return;dirty=false;if(rightFinish)try{rightFinish.draw(camera);}catch(e){rightFinish.dispose();rightFinish=null;e('label').textContent='Right Side – Stock finish; source preview held';renderer.render(scene,camera);console.warn(e);}else renderer.render(scene,camera);e('stats').textContent=renderer.info.render.calls+' draws · '+renderer.info.render.triangles.toLocaleString()+' triangles';}
  mode(false);enabled(false);requestAnimationFrame(render);requestAnimationFrame(selectWall);
 }catch(err){enabled(false);status.textContent='3D could not start in this browser. Try a WebGL-capable browser. '+err.message;}
 </script></body></html>

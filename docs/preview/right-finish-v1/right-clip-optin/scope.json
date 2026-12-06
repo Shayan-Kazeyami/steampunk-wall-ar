@@ -1,0 +1,277 @@
+{
+  "active_prototype": 5663,
+  "translation_accessor": 171,
+  "translation_f32le_sha": "0468954bb26307cbd74fb4d57ed3f15c26139016bfb3becb4e580534bedf0996",
+  "legacy_instance_map_source_hash": "ca0fcda7a318876a75009de45b23376f38b2ffaca77a170c458fbae4782a709e",
+  "legacy": [
+    {
+      "row": 0,
+      "legacyNode": 5619,
+      "node": {
+        "name": "capture_Plane.020",
+        "mesh": 29,
+        "matrix": [
+          0.22242985665798187,
+          -9.175507575953645e-11,
+          5.870102437105832e-17,
+          0.0,
+          -5.8876665215606425e-24,
+          -1.4230120370939403e-07,
+          -0.2224297672510147,
+          0.0,
+          9.175511045400597e-11,
+          0.2224297672510147,
+          -1.4230120370939403e-07,
+          0.0,
+          0.16668367385864258,
+          0.21357616782188416,
+          0.030710993334650993,
+          1.0
+        ],
+        "extras": {
+          "source_object": "Plane.020",
+          "evaluated_source": "Plane.020",
+          "instanced": false,
+          "persistent_id": null,
+          "object_color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pass_index": 0,
+          "source_material_slot_links": [
+            "DATA",
+            "DATA"
+          ],
+          "source_reference_sha256": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba"
+        }
+      },
+      "roundtripDelta": 0.0
+    },
+    {
+      "row": 1,
+      "legacyNode": 5620,
+      "node": {
+        "name": "capture_Plane.021",
+        "mesh": 29,
+        "matrix": [
+          0.22242985665798187,
+          -9.175507575953645e-11,
+          5.870102437105832e-17,
+          0.0,
+          -5.8876665215606425e-24,
+          -1.4230120370939403e-07,
+          -0.2224297672510147,
+          0.0,
+          9.175511045400597e-11,
+          0.2224297672510147,
+          -1.4230120370939403e-07,
+          0.0,
+          -0.1666276454925537,
+          0.21357616782188416,
+          0.030710993334650993,
+          1.0
+        ],
+        "extras": {
+          "source_object": "Plane.021",
+          "evaluated_source": "Plane.021",
+          "instanced": false,
+          "persistent_id": null,
+          "object_color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pass_index": 0,
+          "source_material_slot_links": [
+            "DATA",
+            "DATA"
+          ],
+          "source_reference_sha256": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba"
+        }
+      },
+      "roundtripDelta": 4.127343800064409e-09
+    },
+    {
+      "row": 2,
+      "legacyNode": 5621,
+      "node": {
+        "name": "capture_Plane.022",
+        "mesh": 29,
+        "matrix": [
+          0.22242985665798187,
+          -9.175507575953645e-11,
+          5.870102437105832e-17,
+          0.0,
+          -5.8876665215606425e-24,
+          -1.4230120370939403e-07,
+          -0.2224297672510147,
+          0.0,
+          9.175511045400597e-11,
+          0.2224297672510147,
+          -1.4230120370939403e-07,
+          0.0,
+          0.16668367385864258,
+          -0.21345818042755127,
+          0.03071126714348793,
+          1.0
+        ],
+        "extras": {
+          "source_object": "Plane.022",
+          "evaluated_source": "Plane.022",
+          "instanced": false,
+          "persistent_id": null,
+          "object_color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pass_index": 0,
+          "source_material_slot_links": [
+            "DATA",
+            "DATA"
+          ],
+          "source_reference_sha256": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba"
+        }
+      },
+      "roundtripDelta": 1.0605514300099372e-08
+    },
+    {
+      "row": 3,
+      "legacyNode": 5622,
+      "node": {
+        "name": "capture_Plane.027",
+        "mesh": 29,
+        "matrix": [
+          0.22242985665798187,
+          -9.175507575953645e-11,
+          5.870102437105832e-17,
+          0.0,
+          -5.8876665215606425e-24,
+          -1.4230120370939403e-07,
+          -0.2224297672510147,
+          0.0,
+          9.175511045400597e-11,
+          0.2224297672510147,
+          -1.4230120370939403e-07,
+          0.0,
+          -0.1666276454925537,
+          -0.21345818042755127,
+          0.03071126714348793,
+          1.0
+        ],
+        "extras": {
+          "source_object": "Plane.027",
+          "evaluated_source": "Plane.027",
+          "instanced": false,
+          "persistent_id": null,
+          "object_color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "pass_index": 0,
+          "source_material_slot_links": [
+            "DATA",
+            "DATA"
+          ],
+          "source_reference_sha256": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba"
+        }
+      },
+      "roundtripDelta": 1.0468019229215031e-08
+    }
+  ],
+  "ordinary": {
+    "n": 5624,
+    "node": {
+      "name": "capture_Plane.029",
+      "mesh": 29,
+      "matrix": [
+        1.6884742493061822e-08,
+        0.2224297672510147,
+        -1.4230120370939403e-07,
+        0.0,
+        2.988541680792878e-08,
+        -1.4230120370939403e-07,
+        -0.2224297672510147,
+        0.0,
+        -0.22242985665798187,
+        1.688471762406607e-08,
+        -2.988541680792878e-08,
+        0.0,
+        0.4835127592086792,
+        -2.6199351850664243e-05,
+        0.030711131170392036,
+        1.0
+      ],
+      "extras": {
+        "source_object": "Plane.029",
+        "evaluated_source": "Plane.029",
+        "instanced": false,
+        "persistent_id": null,
+        "object_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "pass_index": 0,
+        "source_material_slot_links": [
+          "DATA",
+          "DATA"
+        ],
+        "source_reference_sha256": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba"
+      }
+    }
+  },
+  "slot": 1,
+  "sharedSourceRef": "797c0ab63688302d50c811906f9102f7edd9a6af7eb6bfa82ba54172efb2d1ba",
+  "stock_slots": [
+    "Bronze procedural",
+    "Dark Metal Marked"
+  ],
+  "active_desc": {
+    "name": "C44_translation_repeats_29_8",
+    "mesh": 29,
+    "matrix": [
+      0.22242985665798187,
+      -9.175507575953645e-11,
+      5.870102437105832e-17,
+      0.0,
+      -5.8876665215606425e-24,
+      -1.4230120370939403e-07,
+      -0.2224297672510147,
+      0.0,
+      9.175511045400597e-11,
+      0.2224297672510147,
+      -1.4230120370939403e-07,
+      0.0,
+      0.16668367385864258,
+      0.21357616782188416,
+      0.030710993334650993,
+      1.0
+    ],
+    "extensions": {
+      "EXT_mesh_gpu_instancing": {
+        "attributes": {
+          "TRANSLATION": 171
+        }
+      }
+    },
+    "extras": {
+      "c44_identity_sidecar": "c44-instances.json",
+      "c44_record": 8
+    }
+  },
+  "right_material_receipt_hash": "15d431434af217d394c82891386619517e12197575a7b21401016110a8dc1306",
+  "geometry_ordered_triangle_corners": {
+    "POSITION": "f4064dd67086d02ab706733d0a59357cb80644c7d622e926df72b9f7f8b8e22d",
+    "NORMAL": "53170adf0d40aff507e5bf2a98231464446695ec25fb8e7a29b5c91c27a1ff9d",
+    "TEXCOORD_0": "7a864b0e9dfbeb83be1acaca295afaf1f917f14b21e3b46cbd107bdd36f57286"
+  },
+  "projection_claim": "source C9 texture base-only, no wall AO or frame-dependent RGB; same data-linked material, object-local oriented positions/normals/UV and exact row reverse map. Does not approve contextual bronze p0 or full p1 MR/normal/bump."
+}

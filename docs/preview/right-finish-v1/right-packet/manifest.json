@@ -1,0 +1,127 @@
+{
+  "format": "right-side-base-first-r1",
+  "stockSHA": "f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf",
+  "scope": "private base-only visual diagnostic, not native shading/AR approval",
+  "patches": [
+    {
+      "label": "inner",
+      "node": 16,
+      "mesh": 1,
+      "primitive": 0,
+      "corners": 202080,
+      "originalVertices": 138538,
+      "instances": 1,
+      "size": 512,
+      "flipImage": true,
+      "base": {
+        "path": "inner.png",
+        "bytes": 74960,
+        "sha256": "94be99dcce516186b5245bec0b1cf4186d76b5f14f06ca3227a874799891453d"
+      },
+      "uv": {
+        "path": "inner.uv.f32le",
+        "bytes": 1616640,
+        "sha256": "5ce61c510bf863d62a32128997e1f22eb2cfbe4585383d41729f5d0bcb83d9ee"
+      },
+      "index": {
+        "path": "inner.ord.u32le",
+        "bytes": 808320,
+        "sha256": "c522efda1eaa335e33881c14197e49de05832a587ac57e47e6fb98531ccade8a"
+      }
+    },
+    {
+      "label": "boundary",
+      "node": 24,
+      "mesh": 28,
+      "primitive": 0,
+      "corners": 158796,
+      "originalVertices": 36145,
+      "instances": 1,
+      "size": 1024,
+      "flipImage": false,
+      "base": {
+        "path": "boundary.png",
+        "bytes": 168932,
+        "sha256": "44196f8c07387f46229f17025fbcd65061ec6f9c00a3c0d66947415bb0ba1c6e"
+      }
+    },
+    {
+      "label": "connector",
+      "node": 5654,
+      "mesh": 13,
+      "primitive": 0,
+      "corners": 1704,
+      "originalVertices": 388,
+      "instances": 428,
+      "size": 256,
+      "flipImage": false,
+      "base": {
+        "path": "connector.png",
+        "bytes": 8463,
+        "sha256": "23fe97b96f32c6e163269a105bff76461d5d33e907faaf7c02b19470cf02dc32"
+      },
+      "uv": {
+        "path": "connector.uv.f32le",
+        "bytes": 13632,
+        "sha256": "b91953313b7ea3e24bbde834fa07fb98f6b92b5aef7d57048db2f25647564f17"
+      },
+      "index": {
+        "path": "connector.ord.u32le",
+        "bytes": 6816,
+        "sha256": "589ed50b085df04ee6dc8d7950da7bccb400abcc1fdd9d36247847b2f11eb23f"
+      }
+    },
+    {
+      "label": "chamber",
+      "node": 5647,
+      "mesh": 14,
+      "primitive": 0,
+      "corners": 3456,
+      "originalVertices": 749,
+      "instances": 1,
+      "size": 512,
+      "flipImage": false,
+      "base": {
+        "path": "chamber.png",
+        "bytes": 147474,
+        "sha256": "1dfb7746900324669061324166328c67684951b73426b048df172a5a0d807b22"
+      },
+      "uv": {
+        "path": "chamber.uv.f32le",
+        "bytes": 27648,
+        "sha256": "72295e7cb0e06e658b2de964a01651a85c6bc0b6949c46e8372f8cd4f18c9703"
+      },
+      "index": {
+        "path": "chamber.ord.u32le",
+        "bytes": 13824,
+        "sha256": "505a04865b8c8ad5d7c6576407792df01c2c6758cd7f645128eab9f20a1d3c24"
+      }
+    },
+    {
+      "label": "pipe30",
+      "node": 4525,
+      "mesh": 19,
+      "primitive": 0,
+      "corners": 68400,
+      "originalVertices": 11160,
+      "instances": 1,
+      "size": 1024,
+      "flipImage": false,
+      "base": {
+        "path": "pipe30.png",
+        "bytes": 598114,
+        "sha256": "27f351e2812c82bc3ec968cfb8d40006725ffe0d8cd41b21c1ba416a2ad5a069"
+      },
+      "uv": {
+        "path": "pipe30.uv.f32le",
+        "bytes": 547200,
+        "sha256": "84870c4e00745f28efb7e351005ee60a4a12a3807471e5f858e74423ed2aa60f"
+      },
+      "index": {
+        "path": "pipe30.ord.u32le",
+        "bytes": 273600,
+        "sha256": "fea987fc051cfcb958c8b70e69359cd670a7fa42ee43b21d6234a1ad5f43f23a"
+      }
+    }
+  ]
+}

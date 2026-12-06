@@ -1,0 +1,659 @@
+{
+  "stock": "f65332a46f4ede5b4218c4aefe1d0da95a8bbbae38fdf625640bdc6522a99fdf",
+  "mode": "temporary readable base only; same named procedural material, static median proxy selected by part family; not native PBR equivalence",
+  "donors": {
+    "inner": {
+      "sourceNode": 16,
+      "mesh": 1,
+      "kind": "temporary median sRGB swatch from source-derived exact receiver base",
+      "rgb": [
+        70,
+        47,
+        16
+      ],
+      "n": 54648,
+      "donorSHA": "94be99dcce516186b5245bec0b1cf4186d76b5f14f06ca3227a874799891453d"
+    },
+    "boundary": {
+      "sourceNode": 24,
+      "mesh": 28,
+      "kind": "temporary median sRGB swatch from source-derived exact receiver base",
+      "rgb": [
+        72,
+        48,
+        16
+      ],
+      "n": 351851,
+      "donorSHA": "44196f8c07387f46229f17025fbcd65061ec6f9c00a3c0d66947415bb0ba1c6e"
+    },
+    "connector": {
+      "sourceNode": 5654,
+      "mesh": 13,
+      "kind": "temporary median sRGB swatch from source-derived exact receiver base",
+      "rgb": [
+        143,
+        101,
+        43
+      ],
+      "n": 568,
+      "donorSHA": "23fe97b96f32c6e163269a105bff76461d5d33e907faaf7c02b19470cf02dc32"
+    },
+    "chamber": {
+      "sourceNode": 5647,
+      "mesh": 14,
+      "kind": "temporary median sRGB swatch from source-derived exact receiver base",
+      "rgb": [
+        126,
+        88,
+        36
+      ],
+      "n": 1152,
+      "donorSHA": "1dfb7746900324669061324166328c67684951b73426b048df172a5a0d807b22"
+    },
+    "pipe30": {
+      "sourceNode": 4525,
+      "mesh": 19,
+      "kind": "temporary median sRGB swatch from source-derived exact receiver base",
+      "rgb": [
+        125,
+        87,
+        35
+      ],
+      "n": 22800,
+      "donorSHA": "27f351e2812c82bc3ec968cfb8d40006725ffe0d8cd41b21c1ba416a2ad5a069"
+    },
+    "dark-border": {
+      "sourceNode": 23,
+      "mesh": 30,
+      "kind": "median sRGB exact same native slot CPU-replay base-color, no UV changes",
+      "rgb": [
+        37,
+        27,
+        20
+      ],
+      "n": 62843,
+      "donorSHA": "6c23031e4bf069ce37f335b20249301f1690d8badb14f336e243c9e4cbf3efcb"
+    }
+  },
+  "targets": [
+    {
+      "node": 26,
+      "mesh": 28,
+      "primitive": 0,
+      "role": "border corners",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Boundary.009",
+      "n": 1,
+      "corners": 158796,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 27,
+      "mesh": 28,
+      "primitive": 0,
+      "role": "border corners",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Boundary.010",
+      "n": 1,
+      "corners": 158796,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 28,
+      "mesh": 28,
+      "primitive": 0,
+      "role": "border corners",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Boundary.011",
+      "n": 1,
+      "corners": 158796,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 37,
+      "mesh": 25,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Bulkhead light - ship's lamp.005",
+      "n": 1,
+      "corners": 23520,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 39,
+      "mesh": 10,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Bulkhead light - ship's lamp.007",
+      "n": 1,
+      "corners": 900,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 40,
+      "mesh": 11,
+      "primitive": 1,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 1,
+      "name": "capture_Bulkhead light - ship's lamp.008",
+      "n": 1,
+      "corners": 14904,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 41,
+      "mesh": 27,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "capture_Bulkhead light - ship's lamp.009",
+      "n": 1,
+      "corners": 27336,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 47,
+      "mesh": 6,
+      "primitive": 0,
+      "role": "valve and trim hardware",
+      "donor": "connector",
+      "slot": 0,
+      "name": "capture_Doorbell_BG",
+      "n": 1,
+      "corners": 2856,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 49,
+      "mesh": 24,
+      "primitive": 1,
+      "role": "valve and trim hardware",
+      "donor": "connector",
+      "slot": 1,
+      "name": "capture_Industrial Valve.009",
+      "n": 1,
+      "corners": 499584,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 64,
+      "mesh": 21,
+      "primitive": 0,
+      "role": "long straight pipes",
+      "donor": "pipe30",
+      "slot": 0,
+      "name": "capture_Pipe-04.8mm.014",
+      "n": 1,
+      "corners": 169632,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 2930,
+      "mesh": 20,
+      "primitive": 0,
+      "role": "long straight pipes",
+      "donor": "pipe30",
+      "slot": 0,
+      "name": "capture_Pipe-14.4mm.019",
+      "n": 1,
+      "corners": 93456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5631,
+      "mesh": 16,
+      "primitive": 0,
+      "role": "connector hardware",
+      "donor": "connector",
+      "slot": 1,
+      "name": "capture_garden_pipe_connector_03.002",
+      "n": 1,
+      "corners": 9108,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5633,
+      "mesh": 23,
+      "primitive": 1,
+      "role": "valve and trim hardware",
+      "donor": "connector",
+      "slot": 1,
+      "name": "capture_modular_industrial_pipes_01_pipe06.004",
+      "n": 1,
+      "corners": 32448,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5634,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.014",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5635,
+      "mesh": 15,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.016",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5636,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.017",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5637,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.018",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5641,
+      "mesh": 18,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.022",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5643,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.024",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5646,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.027",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5648,
+      "mesh": 18,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.040",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5650,
+      "mesh": 15,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.042",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5652,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.044",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5653,
+      "mesh": 12,
+      "primitive": 0,
+      "role": "connector hardware",
+      "donor": "connector",
+      "slot": 0,
+      "name": "C27_instances_mesh_12",
+      "n": 5136,
+      "corners": 132,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5655,
+      "mesh": 5,
+      "primitive": 0,
+      "role": "open-frame gear",
+      "donor": "inner",
+      "slot": 0,
+      "name": "C44_translation_repeats_5_0",
+      "n": 4,
+      "corners": 150873,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5658,
+      "mesh": 25,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "C44_translation_repeats_25_3",
+      "n": 2,
+      "corners": 23520,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5659,
+      "mesh": 10,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "C44_translation_repeats_10_4",
+      "n": 2,
+      "corners": 900,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5660,
+      "mesh": 11,
+      "primitive": 1,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 1,
+      "name": "C44_translation_repeats_11_5",
+      "n": 2,
+      "corners": 14904,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5661,
+      "mesh": 27,
+      "primitive": 0,
+      "role": "lamp housing",
+      "donor": "boundary",
+      "slot": 0,
+      "name": "C44_translation_repeats_27_6",
+      "n": 2,
+      "corners": 27336,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5662,
+      "mesh": 22,
+      "primitive": 1,
+      "role": "valve and trim hardware",
+      "donor": "connector",
+      "slot": 1,
+      "name": "C44_translation_repeats_22_7",
+      "n": 2,
+      "corners": 511872,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5668,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "C44_translation_repeats_14_10_cluster_13",
+      "n": 2,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5639,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "capture_pipe_chamber_small_metal.020",
+      "n": 1,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5666,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "C44_translation_repeats_14_11",
+      "n": 3,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 5667,
+      "mesh": 14,
+      "primitive": 0,
+      "role": "chambers",
+      "donor": "chamber",
+      "slot": 0,
+      "name": "C44_translation_repeats_14_12",
+      "n": 2,
+      "corners": 3456,
+      "source": "Bronze procedural"
+    },
+    {
+      "node": 23,
+      "mesh": 30,
+      "primitive": 1,
+      "role": "continuous outer dark-metal border",
+      "donor": "dark-border",
+      "slot": 1,
+      "name": "capture_Boundary.005",
+      "n": 1,
+      "corners": 216,
+      "source": "Dark Metal Marked",
+      "stockMaterial": 1
+    }
+  ],
+  "protected": [
+    [
+      0,
+      0,
+      0,
+      "existing material layer"
+    ],
+    [
+      1,
+      0,
+      0,
+      "existing material layer"
+    ],
+    [
+      2,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      3,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      4,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      5,
+      2,
+      0,
+      "existing material layer"
+    ],
+    [
+      6,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      7,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      8,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      9,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      10,
+      3,
+      0,
+      "existing material layer"
+    ],
+    [
+      11,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      12,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      13,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      14,
+      4,
+      0,
+      "existing material layer"
+    ],
+    [
+      15,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      16,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      17,
+      1,
+      0,
+      "existing material layer"
+    ],
+    [
+      24,
+      28,
+      0,
+      "existing material layer"
+    ],
+    [
+      4525,
+      19,
+      0,
+      "existing material layer"
+    ],
+    [
+      5618,
+      35,
+      0,
+      "unclassified flat plane, hold until backing/FX intent known"
+    ],
+    [
+      5647,
+      14,
+      0,
+      "existing material layer"
+    ],
+    [
+      5654,
+      13,
+      0,
+      "existing material layer"
+    ],
+    [
+      5663,
+      29,
+      0,
+      "unclassified flat plane, hold until backing/FX intent known"
+    ],
+    [
+      5623,
+      29,
+      0,
+      "unclassified flat plane, hold until backing/FX intent known"
+    ],
+    [
+      5624,
+      29,
+      0,
+      "unclassified flat plane, hold until backing/FX intent known"
+    ]
+  ]
+}
