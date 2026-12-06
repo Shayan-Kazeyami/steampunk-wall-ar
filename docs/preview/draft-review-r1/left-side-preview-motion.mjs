@@ -54,8 +54,17 @@ export async function prepareLeftSidePreviewMotion({wallId,T,gltf,bytes,modelSha
        node?.isMesh&&!node.isSkinnedMesh&&node.parent===root&&
        Boolean(node.isInstancedMesh)===(spec.instance!==null),'wrong node, mesh or root for '+spec.id);
   const assoc=parser.associations?.get(node);
-  if(assoc)need(assoc.nodes===spec.node&&(assoc.meshes===undefined||assoc.meshes===spec.mesh)&&
+  if(assoc){
+   const direct=assoc.nodes===spec.node;
+   // r158 shares Mesh 2 primitive 0 association metadata across cloned node instances.
+   // Only the observed stock clone case may use the exact pinned scene-child ordinal.
+   const stockClone=String(T.REVISION)==='158'&&(spec.node===25||spec.node===27)&&
+    assoc.nodes===32&&assoc.meshes===2&&assoc.primitives===0&&doc.nodes[32]?.mesh===2&&
+    root.children[doc.scenes[doc.scene].nodes.indexOf(spec.node)]===node&&
+    node.name===T.PropertyBinding.sanitizeNodeName(def.name);
+   need((direct||stockClone)&&(assoc.meshes===undefined||assoc.meshes===spec.mesh)&&
     (assoc.primitives===undefined||assoc.primitives===0),'foreign loader association '+spec.id);
+  }
   need(Array.isArray(def.matrix)&&octets(rawMatrix(node).elements,def.matrix,2e-7),'wrong exported pivot '+spec.id);
   const prim=doc.meshes[spec.mesh].primitives[0], geometry=node.geometry,position=geometry?.attributes?.position,index=geometry?.index;
   need(position?.count===spec.positionCount&&index?.count===spec.indexCount&&
