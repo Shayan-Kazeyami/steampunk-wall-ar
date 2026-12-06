@@ -359,8 +359,8 @@ async function attachCombinedReview({m,model,gltf,data,base,ac,serial,staged}){
     existingMotion:!!(drivewayMotionRequested(m.id)||houseStockMotionRequested(m,model,false)||(m.id==='garage-left'&&wheelCompareEnabled())),
     onHold:reason=>console.info('Wall motion held:',reason)});
   if(!current()||combinedReview!==r){kit?.dispose();return;}
-  if(!kit||!(kit.hasMotion||kit.fxCount||kit.alternateCount)){group.hidden=true;return;}
-  msg.textContent=[kit.hasMotion?'Motion available':null,kit.fxCount?kit.fxCount+' draft effects':null].filter(Boolean).join(' · ');
+  if(!kit||!(kit.hasMotion||kit.hasLamps||kit.fxCount||kit.alternateCount)){group.hidden=true;return;}
+  msg.textContent=[kit.hasMotion?'Motion available':null,kit.hasLamps?'Lamp flicker':null,kit.fxCount?kit.fxCount+' draft effects':null].filter(Boolean).join(' · ');
   group.append(play);if(kit.alternateCount)group.append(alternate);group.append(reset);
   play.onclick=()=>{playbackDesired=true;set='canonical';sync();};
   alternate.onclick=()=>{playbackDesired=true;set=set==='alternate'?'canonical':'alternate';alternate.textContent=set==='alternate'?'Standard cues':'Alternate cues';sync();};
