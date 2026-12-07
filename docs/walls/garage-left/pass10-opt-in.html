@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garage Left | Pass 10 experimental AR</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<script src="external/scripts/8frame-1.5.0.min.js"></script>
+<script src="external/xr/xr.js" async data-preload-chunks="slam"></script>
+<script src="external/xrextras/xrextras.js"></script>
+<script>
+const pass10GarageLeftEligible=(isSecureContext===true&&location.origin==='https://shayan-kazeyami.github.io'&&
+ location.pathname==='/steampunk-wall-ar/walls/garage-left/pass10-opt-in.html'&&
+ location.search==='?wall=garage-left&pass10-model=1'&&location.hash==='');
+window.pass10GarageLeftResourceError=function(){
+ const show=()=>{document.getElementById('garage-status').textContent='Compact AR could not load. Use Original phone AR.';};
+ if(document.getElementById('garage-status'))show();
+ else addEventListener('DOMContentLoaded',show,{once:true});
+};
+if(pass10GarageLeftEligible)
+ document.write('<script src="garage-left.pass10-compact.30cbe73c1387634b7a0099ba3d4b3205b1e5683e0aff6b30ea8e75dd972c4ba8.js" integrity="sha256-MMvnPBOHY0t6AJm6PUsyBbHlaD4K/2sw6o513ZcsS6g=" onerror="window.pass10GarageLeftResourceError()"><\/script>');
+else addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('garage-status').textContent='Experiment not admitted on this link. Use Original phone AR.';
+},{once:true});
+</script>
+<style>
+.pass10-stock{position:fixed;z-index:10010;right:max(11px,env(safe-area-inset-right));top:max(11px,env(safe-area-inset-top));min-height:44px;
+display:inline-flex;align-items:center;padding:6px 11px;border:1px solid #e4c994;border-radius:8px;color:#f9f4e8;background:#151c20;font:600 14px system-ui;}
+.pass10-stock:focus-visible{outline:3px solid #ffda92;outline-offset:2px}
+@media(max-width:440px){.pass10-stock{top:auto;bottom:max(11px,env(safe-area-inset-bottom));left:11px;right:auto}}
+</style></head><body><a class="pass10-stock" href="./?wall=garage-left&amp;prewarm=v10">Original phone AR</a>
+<img id="garage-cover" src="assets/garage-left.jpg" alt="Garage Left reference artwork">
+<header id="garage-brand"><h1>Garage Left</h1></header>
+<div id="garage-ui">
+  <p id="garage-status" role="status">Pass 10 experimental. Phone recognition, alignment and performance are unverified.</p>
+  <div class="garage-actions"><button class="primary" id="garage-start" hidden>Start AR</button>
+  <button id="garage-stop" hidden>Stop</button>
+  <button id="garage-export">Download measurements</button></div>
+  <output id="garage-performance"></output>
+</div>
+<a-scene embedded light="defaultLightsEnabled:false" renderer="colorManagement:true;antialias:true;alpha:true;precision:high;maxCanvasWidth:1536;maxCanvasHeight:1536"
+  vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false" gltf-model="dracoDecoderPath:../draco/" garage-left-coordinator>
+  <a-camera id="main-camera" position="0 0 2" look-controls="enabled:false" wasd-controls="enabled:false"></a-camera>
+</a-scene>
+</body></html>
