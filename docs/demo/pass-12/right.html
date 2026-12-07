@@ -1,0 +1,79 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="stylesheet" href="../pass-09/pages.css"><link rel="icon" href="data:,"><title>Right Side | V12 3D preview</title><style>
+body{margin:0;background:#121720;color:#f4f5f7;font:14px system-ui}canvas{display:block;width:100vw;height:100vh}aside{position:fixed;z-index:3;top:14px;left:14px;padding:9px 13px;background:#131b26db;border-radius:8px;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:8px;flex-wrap:wrap}aside button{margin:0}@media(max-width:430px){aside strong{flex-basis:100%}}
+</style><aside aria-label="Right Side view controls"><strong>Right Side · V12 3D</strong><button id=p type=button>Pause motion</button><button id=front type=button aria-label="Front view">Front</button><button id=v type=button>Angle</button></aside><script type=importmap>{"imports":{"three":"../pass-09/three-3132039571.js"}}</script><script type=module>
+import {mountRightV12Instancing} from './right-v12-instancing.mjs';
+import * as THREE from 'three';
+import {OrbitControls} from '../pass-09/lib-OrbitControls.js';
+import {GLTFLoader} from '../pass-09/lib-GLTFLoader.js';
+import {DRACOLoader} from '../pass-09/lib-DRACOLoader.js';
+import {RoomEnvironment} from '../pass-09/lib-RoomEnvironment.js';
+import {mountRightDraft} from '../pass-09/right-motion.mjs';
+window.addEventListener('error',e=>window.proofError=String(e.error||e.message));window.addEventListener('unhandledrejection',e=>window.proofError=String(e.reason));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight,false);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141923);const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.05).texture;room.dispose();pmrem.dispose();
+const d1=new THREE.DirectionalLight(0xffdfb1,2.0);d1.position.set(-0.35,.35,.25);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xa6c9ff,1.0);d2.position.set(.33,.28,.5);scene.add(d2);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.001,20);const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=false;orbit.minDistance=.16;orbit.maxDistance=5;
+const draco=new DRACOLoader().setDecoderPath('../pass-09/').setWorkerLimit(2);const gltfloader=new GLTFLoader().setDRACOLoader(draco);
+const path='../pass-09/right-0097070a1b.glb';
+const [bytes,bindings]=await Promise.all([fetch(path).then(r=>r.arrayBuffer()),fetch('../pass-09/right-bindings.json').then(r=>r.json())]);{if(!crypto.subtle)throw new Error('HTTPS is required to verify model integrity');const dig=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(dig!==bindings.meshSHA256)throw new Error('Wrong wall candidate bytes');}
+const gltf=await gltfloader.parseAsync(bytes,location.href);scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);
+const frontBounds=new THREE.Box3().setFromObject(gltf.scene);
+const stock=await mountRightDraft(THREE,gltf,bindings,true);
+const variant=await mountRightV12Instancing(THREE,gltf,stock,{modelSHA256:bindings.meshSHA256,renderer});
+const motion=variant;
+function renderRight(){motion.prepareCamera?.(camera);renderer.render(scene,camera);}
+const states={front:[[0,.01,1.0],[0,0,0]],oblique:[[.62,.19,.78],[0,0,0]],close:[[-.25,.11,.26],[-.24,.094,.001]],lower:[[.35,-.12,.34],[.35,-.12,.001]],lamp:[[.35,.18,.30],[.35,.14,.00]],rear:[[.36,.15,-.95],[0,0,0]]};
+function setView(view){
+ const a=states[view]||states.front;orbit.target.set(...a[1]);camera.position.set(...a[0]).sub(orbit.target).multiplyScalar(Math.max(1,1.28/camera.aspect)).add(orbit.target);
+ orbit.maxDistance=5;
+ if(a===states.front&&innerWidth<=600){
+  // Keep the existing target and direction; fit the nearest corner in the camera frustum with a gutter.
+  const back=camera.position.clone().sub(orbit.target),distance=back.length();back.normalize();
+  const up=new THREE.Vector3(0,back.z,-back.y);
+  const maxPad=Math.min(24,innerWidth*.055,innerHeight*.10);
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),hx=tan*camera.aspect*(1-2*maxPad/innerWidth),hy=tan*(1-2*maxPad/innerHeight);
+  let needed=distance;
+  for(const x of [frontBounds.min.x,frontBounds.max.x])for(const y of [frontBounds.min.y,frontBounds.max.y])for(const z of [frontBounds.min.z,frontBounds.max.z]){
+   const p=new THREE.Vector3(x,y,z).sub(orbit.target);
+   needed=Math.max(needed,p.dot(back)+Math.max(Math.abs(p.x)/hx,Math.abs(p.dot(up))/hy));
+  }
+  orbit.maxDistance=Math.max(5,needed);camera.position.copy(back.multiplyScalar(needed)).add(orbit.target);
+ }
+ orbit.update();
+}
+setView('front');motion?.update(0,false);renderRight();window.proofReady=true;window.assetID=bindings.meshSHA256;
+const prefers=matchMedia('(prefers-reduced-motion: reduce)');let enabled=!prefers.matches,frame=0,last=performance.now(),step=0;
+const btn=document.querySelector('#p');
+function mark(){btn.textContent=enabled?'Pause motion':'Play motion';btn.setAttribute('aria-pressed',String(enabled));if(!enabled){frame=0;motion?.update(0,false);renderRight();}}
+btn.onclick=()=>{enabled=!enabled;mark();};prefers.addEventListener('change',()=>{enabled=!prefers.matches;mark();});mark();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){frame=0;motion?.update(0,false);}last=performance.now();});
+// Clear any OrbitControls damping residual before assigning the exact aspect-aware front preset.
+function resetFront(){const damping=orbit.enableDamping;orbit.enableDamping=false;orbit.update();step=0;setView('front');orbit.enableDamping=damping;}
+const frontButton=document.querySelector('#front');
+let frontTouch=null,handledFrontTouch=null;
+frontButton.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&e.isPrimary){frontTouch={id:e.pointerId,x:e.clientX,y:e.clientY};handledFrontTouch=null;}
+});
+frontButton.addEventListener('pointercancel',e=>{if(frontTouch?.id===e.pointerId)frontTouch=null;});
+frontButton.addEventListener('pointermove',e=>{
+ if(frontTouch?.id===e.pointerId&&Math.hypot(e.clientX-frontTouch.x,e.clientY-frontTouch.y)>10)frontTouch=null;
+});
+frontButton.addEventListener('pointerup',e=>{
+ // Chromium may omit the compatibility click immediately after a canvas gesture.
+ if(frontTouch?.id!==e.pointerId)return;
+ const tap=frontTouch;frontTouch=null;
+ if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10||!frontButton.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+ handledFrontTouch=e.pointerId;resetFront();
+});
+frontButton.onclick=e=>{
+ if(e.pointerType==='touch'&&e.pointerId===handledFrontTouch){handledFrontTouch=null;return;}
+ resetFront();
+};
+document.querySelector('#v').onclick=()=>setView(Object.keys(states)[++step%Object.keys(states).length]);
+renderer.setAnimationLoop((now)=>{if(enabled&&!document.hidden)frame+=Math.min((now-last)*.001,.05);last=now;motion?.update(frame,enabled&&!document.hidden);renderRight();});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resetFront();});
+</script></html>
+
+
+<a class="home-link" href="./index.html">All walls</a>
