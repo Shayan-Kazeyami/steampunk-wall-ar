@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><meta name="robots" content="noindex"><link rel="stylesheet" href="../pass-09/pages.css"><title>House | private runtime</title><style>*{box-sizing:border-box}body{margin:0;background:#20252b;color:#c9d3dc;font:14px system-ui}#c{display:block;width:100vw;height:100vh}#tag{position:fixed;top:20px;left:22px;pointer-events:none;letter-spacing:1px;background:#111b;border-radius:3px;padding:7px 12px}#house-front{position:fixed;z-index:100;bottom:10px;left:12px;min-width:44px;touch-action:manipulation;background:#15202eec}#house-front:disabled{opacity:.55;cursor:default}</style><canvas id=c></canvas><div id=tag>HOUSE &nbsp; / &nbsp; 3D PREVIEW</div><script type=importmap>{"imports":{"three":"../pass-09/three-3132039571.js"}}</script><script type=module>
+import * as T from 'three';import {GLTFLoader} from '../pass-09/lib-GLTFLoader.js';import {DRACOLoader} from '../pass-09/lib-DRACOLoader.js';import {OrbitControls} from '../pass-09/lib-OrbitControls.js';import {RoomEnvironment}from '../pass-09/lib-RoomEnvironment.js';import {attachHouse}from '../pass-09/house-pass09-runtime.mjs';import {applyPass09Packed}from '../pass-09/pass09-packed-instancing.mjs';
+try{const r=new T.WebGLRenderer({canvas:c,antialias:true});r.setSize(innerWidth,innerHeight,false);r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;const scene=new T.Scene();scene.background=new T.Color(0x20252b);const pmrem=new T.PMREMGenerator(r);scene.environment=pmrem.fromScene(new RoomEnvironment(r),.04).texture;
+const key=new T.DirectionalLight(0xfff0da,2);key.position.set(-3,6,8);scene.add(key);scene.add(new T.HemisphereLight(0xfff6e3,0xb2a7a0,1.25));
+const loader=new GLTFLoader();const draco=new DRACOLoader().setDecoderPath('../pass-09/');loader.setDRACOLoader(draco);const response=await fetch('../pass-09/house-c2a3b50a55.glb');const body=await response.arrayBuffer();const pin=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),x=>x.toString(16).padStart(2,'0')).join('');if(!response.ok||pin!=='c2a3b50a55e19ceb23418447bd25be42a97022c925a555f26cb1f4156504e6f3')throw Error('House preview GLB hash changed');const gltf=await loader.parseAsync(body,location.href);scene.add(gltf.scene);const b=new T.Box3().setFromObject(gltf.scene),c0=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());let aspect=innerWidth/innerHeight,h=Math.max(size.y*1.23,size.x/aspect*1.16);const cam=new T.OrthographicCamera(-h*aspect/2,h*aspect/2,h/2,-h/2,.0001,100);cam.position.copy(c0).add(new T.Vector3(0,0,2.4));cam.lookAt(c0);const ctl=new OrbitControls(cam,c);ctl.target.copy(c0);ctl.update();ctl.saveState();window.pass09=await applyPass09Packed(T,gltf,r,'house',pin);const sceneKit=await attachHouse(T,gltf,r,window.pass09.active);window.proof={...sceneKit.info,sourceBounds:size.toArray()};
+const frontButton=document.getElementById('house-front');
+const frontPosition=cam.position.clone(),frontQuaternion=cam.quaternion.clone();
+function resetFront(){
+  const damping=ctl.enableDamping;
+  // Flush pending rotation/pan before restoring the home transform.
+  ctl.enableDamping=false;
+  ctl.update();
+  ctl.reset();
+  cam.position.copy(frontPosition);
+  cam.quaternion.copy(frontQuaternion);
+  ctl.enableDamping=damping;
+  r.render(scene,cam);
+}
+let frontTouch,frontFallback;
+frontButton.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&e.isPrimary)frontTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+frontButton.addEventListener('pointercancel',e=>{if(frontTouch?.id===e.pointerId)frontTouch=null;});
+frontButton.addEventListener('pointerup',e=>{
+  if(frontTouch?.id!==e.pointerId)return;
+  const start=frontTouch,bounds=frontButton.getBoundingClientRect();
+  frontTouch=null;
+  if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<=10&&e.clientX>=bounds.left&&e.clientX<=bounds.right&&e.clientY>=bounds.top&&e.clientY<=bounds.bottom){
+    // Some touch browsers suppress the compatibility click right after orbiting the canvas.
+    frontFallback=requestAnimationFrame(resetFront);
+  }
+});
+frontButton.addEventListener('click',()=>{cancelAnimationFrame(frontFallback);resetFront();});
+frontButton.disabled=false;
+window.stepDraft=dt=>{sceneKit.update(dt);r.render(scene,cam);return c.toDataURL("image/jpeg",.86)};const media=matchMedia("(prefers-reduced-motion: reduce)");let prev=performance.now();function loop(now){let dt=Math.min(.055,Math.max(.001,(now-prev)/1000));prev=now;if(!media.matches&&!document.hidden)sceneKit.update(dt);r.render(scene,cam);window.proof.draws=r.info.render.calls;window.proof.frames=(window.proof.frames||0)+1;requestAnimationFrame(loop)}if(location.search!=="?capture")requestAnimationFrame(loop);else{sceneKit.update(.001);r.render(scene,cam);}}catch(e){window.err=String(e);document.querySelector('#tag').textContent=String(e);console.error(e);}
+</script>
+<button id="house-front" type="button" title="Reset the view to the fitted front pose" disabled>Front</button>
+<a class="home-link" href="./index.html">All walls</a>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Garage Right | Pass 10 3D preview</title>
+  <link rel="stylesheet" href="../pass-09/pages.css">
+  <link rel="stylesheet" href="./garage-right-viewer.css">
+</head>
+<body>
+  <header aria-label="Garage Right preview controls">
+    <strong>Garage Right</strong>
+    <small>3D PREVIEW</small>
+    <button id="front" type="button" title="Reset to front view">Front</button>
+    <button id="side" type="button" title="Three-quarter view">3/4</button>
+    <button id="close" type="button" title="Zoom in for a closer view">Close</button>
+    <button id="fx" type="button">Pause</button>
+  </header>
+  <main id="stage" tabindex="0" aria-label="Garage Right interactive model"></main>
+  <footer class="garage-footer">
+    <div id="status" role="status">Loading the scene</div>
+    <a class="home-link" href="./index.html">All walls</a>
+  </footer>
+  <script type="module" src="../pass-09/garage-right-viewer.mjs"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
   <title>Steampunk AR · 3D wall viewer</title>
   <link rel="stylesheet" href="./viewer.css">
   <script type="module" src="./viewer.mjs"></script>
-</head>
+<script>(()=>{const q=new URLSearchParams(location.search);if([...q.keys()].some(k=>k!=="wall"))return;const w=q.get("wall");const valid=["garage-right", "garage-left", "narrow", "house", "left", "right", "driveway"];location.replace("../demo/pass-10/"+(valid.includes(w)?w+".html":""));})();</script></head>
 <body>
   <header class="masthead">
     <div class="brand" aria-label="Steampunk AR">
