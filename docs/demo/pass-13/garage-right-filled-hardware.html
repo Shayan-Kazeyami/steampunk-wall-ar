@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Garage Right | Hardware instancing review</title>
+  <link rel="stylesheet" href="../pass-09/pages.css">
+  <link rel="stylesheet" href="../pass-10/garage-right-viewer.css">
+</head>
+<body>
+  <header aria-label="Garage Right preview controls">
+    <strong>Garage Right</strong>
+    <small id="hardware-review">HARDWARE REVIEW</small>
+    <button id="front" type="button" title="Reset to front view">Front</button>
+    <button id="side" type="button" title="Three-quarter view">3/4</button>
+    <button id="close" type="button" title="Zoom in for a closer view">Close</button>
+    <button id="fx" type="button" aria-describedby="status" disabled>Play</button>
+  </header>
+  <main id="stage" tabindex="0" aria-label="Garage Right interactive model"></main>
+  <footer class="garage-footer">
+    <div id="status" role="status">Loading the scene</div>
+    <a class="home-link" href="./index.html">All walls</a>
+  </footer>
+  <script type="module" src="./garage-right-filled-hardware-review.mjs"></script>
+</body>
+</html>
