@@ -1,0 +1,51 @@
+[
+  {
+    "wall": "garage-right",
+    "name": "Garage Right",
+    "file": "garage-right-2bc7b6f242.glb",
+    "bytes": 8963352,
+    "sha256": "2bc7b6f2426732c8180572ca95145aaea0d03d596301d77772b2236c3b7a66bb"
+  },
+  {
+    "wall": "garage-left",
+    "name": "Garage Left",
+    "file": "garage-left-f39c62a770.glb",
+    "bytes": 9280768,
+    "sha256": "f39c62a770e4ea31338b2be04748ed80e7d3a2b89cac6b86e2face96246e73c1"
+  },
+  {
+    "wall": "narrow",
+    "name": "Narrow",
+    "file": "narrow-a5a1455686.glb",
+    "bytes": 9313420,
+    "sha256": "a5a14556865528f7d4dd67eea43da73a74c75c478c973f328da5e6ed9017ad15"
+  },
+  {
+    "wall": "house",
+    "name": "House",
+    "file": "house-c2a3b50a55.glb",
+    "bytes": 6937996,
+    "sha256": "c2a3b50a55e19ceb23418447bd25be42a97022c925a555f26cb1f4156504e6f3"
+  },
+  {
+    "wall": "left",
+    "name": "Left Side",
+    "file": "left-747c5d406f.glb",
+    "bytes": 9379304,
+    "sha256": "747c5d406f0742a85724702e68ee731e595512e17c2be548243d5055191b8c7e"
+  },
+  {
+    "wall": "right",
+    "name": "Right Side",
+    "file": "right-7fee56de30.glb",
+    "bytes": 8552632,
+    "sha256": "7fee56de30e7580171658857d960688004217815dddf5004d800f9b40d1f6901"
+  },
+  {
+    "wall": "driveway",
+    "name": "Driveway",
+    "file": "driveway-968c0416f4.glb",
+    "bytes": 7916168,
+    "sha256": "968c0416f48d9e5ded74a9bd1763463f7d5e43571cf90c2442cf8bcc4dd602e3"
+  }
+]
