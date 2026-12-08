@@ -13,9 +13,15 @@ function pinnedUrl(path){
 async function bytesFrom(path,max){
  const u=pinnedUrl(path),r=await fetch(u,{credentials:'omit',redirect:'error'});
  requirePin(r.ok&&r.url===u.href&&r.body,'Exact static resource unavailable');
- requirePin(!r.headers.has('Content-Encoding')||r.headers.get('Content-Encoding')==='identity','Static byte payload must not declare Content-Encoding');
+ // Fetch has already decoded HTTP gzip; Content-Length then describes the wire,
+ // not the bytes checked by the bounded stream and exact SHA-256 below.
+ const coding=(r.headers.get('Content-Encoding')??'identity').trim().toLowerCase();
+ requirePin(coding==='identity'||coding==='gzip','Unsupported HTTP content coding');
  const n=r.headers.get('Content-Length');
- requirePin(n===null||Number(n)===max,'Advertised length differs from pinned asset');
+ if(n!==null){
+  requirePin(/^[0-9]+$/.test(n)&&Number.isSafeInteger(Number(n))&&Number(n)>0,'Invalid advertised asset transfer length');
+  if(coding==='identity')requirePin(Number(n)===max,'Advertised length differs from pinned asset');
+ }
  return r.body;
 }
 async function fillExactly(stream,out){
