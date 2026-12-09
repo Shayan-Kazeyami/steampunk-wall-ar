@@ -1,0 +1,231 @@
+{
+  "exactN3ManifestSha": "f9fb5b64985bf3433a78d457052efa5158871cfa98ca994aca41b8d8844a18c3",
+  "scope": "lamp receivers only; no effects added in this read-only check",
+  "left": [
+    {
+      "prior": 5123,
+      "n3": 5123,
+      "name": "LS03 | Bulkhead 01 | casting, lens, bulb",
+      "mesh": 1504,
+      "primitive": 2,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    },
+    {
+      "prior": 5124,
+      "n3": 5124,
+      "name": "LS03 | Bulkhead 02 | casting, lens, bulb",
+      "mesh": 1504,
+      "primitive": 2,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    },
+    {
+      "prior": 5125,
+      "n3": 5125,
+      "name": "LS03 | Bulkhead 03 | casting, lens, bulb",
+      "mesh": 1504,
+      "primitive": 2,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    },
+    {
+      "prior": 5126,
+      "n3": 5126,
+      "name": "LS03 | Bulkhead 04 | casting, lens, bulb",
+      "mesh": 1504,
+      "primitive": 2,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    }
+  ],
+  "right": [
+    {
+      "prior": 27,
+      "n3": 11222,
+      "name": "Right qualified 6598 trial amber gl [Lamp 1]",
+      "mesh": 1588,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Lens | pale clear single surface.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 28,
+      "n3": 11223,
+      "name": "Right qualified 6598 trial amber gl [Lamp 2]",
+      "mesh": 1588,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Lens | pale clear single surface.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 29,
+      "n3": 11224,
+      "name": "Right qualified 6598 trial amber gl [Lamp 3]",
+      "mesh": 1588,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Lens | pale clear single surface.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 30,
+      "n3": 11225,
+      "name": "Right qualified 6598 trial bronze b [Lamp 1]",
+      "mesh": 1589,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Weathered bronze | measured casting.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 31,
+      "n3": 11226,
+      "name": "Right qualified 6598 trial bronze b [Lamp 2]",
+      "mesh": 1589,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Weathered bronze | measured casting.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 32,
+      "n3": 11227,
+      "name": "Right qualified 6598 trial bronze b [Lamp 3]",
+      "mesh": 1589,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Weathered bronze | measured casting.001",
+        "color": null,
+        "intensity": 1
+      }
+    },
+    {
+      "prior": 33,
+      "n3": 11228,
+      "name": "Right qualified 6598 trial full war [Lamp 1]",
+      "mesh": 1590,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope.001",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    },
+    {
+      "prior": 34,
+      "n3": 11229,
+      "name": "Right qualified 6598 trial full war [Lamp 2]",
+      "mesh": 1590,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope.001",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    },
+    {
+      "prior": 35,
+      "n3": 11230,
+      "name": "Right qualified 6598 trial full war [Lamp 3]",
+      "mesh": 1590,
+      "primitive": 0,
+      "sameWallRelativeTransforms": true,
+      "samePrimitiveBytes": true,
+      "sameMaterialRoleAndEmission": true,
+      "material": {
+        "name": "Bulb | warm envelope.001",
+        "color": [
+          1,
+          0.5400000214576721,
+          0.12999999523162842
+        ],
+        "intensity": 12
+      }
+    }
+  ]
+}
