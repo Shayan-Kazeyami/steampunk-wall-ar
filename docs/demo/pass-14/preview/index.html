@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore the seven Steampunk AR walls in the V14 editable-scene preview.">
+<title>Steampunk AR · V14 preview</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./preview.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="./preview.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>Steampunk AR</h1><p>V14 3D preview · WIP 78</p></div>
+  <nav aria-label="Wall previews" id="walls"></nav>
+</header>
+<main id="viewer" aria-label="Interactive 3D wall preview">
+  <div id="viewport"></div>
+  <div class="top"><h2 id="wall-title"></h2><div id="status" role="status"></div><button id="retry" hidden>Retry</button></div>
+  <div class="dock"><div class="controls"><button id="front">Front</button><button id="angle">Angled</button></div><p>Drag to orbit · Scroll or pinch to zoom</p></div>
+</main>
+<footer>Camera-free preview of the saved Blender scenes.</footer>
+</body>
+</html>
+

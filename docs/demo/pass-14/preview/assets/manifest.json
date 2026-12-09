@@ -1,0 +1,50 @@
+{
+  "build": "steampunk-v14-wip78-preview-01",
+  "camera": false,
+  "sourceRevision": "WIP 78",
+  "wallModels": {
+    "garage-right": {
+      "path": "assets/garage-right.glb",
+      "sha256": "4185c1df8177a4914975978e854a43d331440a996b886ccdc6d35716dbd247a3",
+      "bytes": 39878468,
+      "triangles": 2016420
+    },
+    "garage-left": {
+      "path": "assets/garage-left.glb",
+      "sha256": "5e9f7041ea870e1920523acb31b531920637421adc54928bb5c406a7ef182a37",
+      "bytes": 38714800,
+      "triangles": 491922
+    },
+    "narrow": {
+      "path": "assets/narrow.glb",
+      "sha256": "75c40db9d4931d49ecec31c782064322e483e95021391097b297ffb9aa85391f",
+      "bytes": 8167048,
+      "triangles": 150293
+    },
+    "house": {
+      "path": "assets/house.glb",
+      "sha256": "c04652cf06e7a306d887af34b8155f6a9e58f1b83016d1a204db5364fca3a070",
+      "bytes": 33684580,
+      "triangles": 540494
+    },
+    "left-side": {
+      "path": "assets/left-side.glb",
+      "sha256": "c16e3d7b36c717501d5742e199804e2d19299b8de535d58fa0506fba80c725d7",
+      "bytes": 38967968,
+      "triangles": 1809809
+    },
+    "right-side": {
+      "path": "assets/right-side.glb",
+      "sha256": "3605524428ce4c6964c68d6b73da8fcdbfa5752dc200c6652ca55bf84af0c63a",
+      "bytes": 65225764,
+      "triangles": 1788420
+    },
+    "driveway": {
+      "path": "assets/driveway.glb",
+      "sha256": "ba95bd69095aff665f7ff8ab6009cd9a0cbbfda202349e4480ea8d1c8cfa45d4",
+      "bytes": 71375200,
+      "triangles": 1318587
+    }
+  },
+  "assetCommit": "77b5c303aaedcce934dabfb56af6e53a0b89aea2"
+}
