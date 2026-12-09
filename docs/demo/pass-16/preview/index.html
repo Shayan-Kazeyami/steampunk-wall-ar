@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
-<link rel="stylesheet" href="./v16.css">
+<link rel="stylesheet" href="./v16.css?v=gr-priority-r1">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
@@ -47,16 +47,31 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="restore-wb11" disabled type="button">Restore stock</button>
     </div>
   </section>
+  <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
+    <dl class="stats-grid">
+      <div><dt>Draws / frame</dt><dd id="stats-draws">–</dd></div>
+      <div><dt>Tris / frame</dt><dd id="stats-tris">–</dd></div>
+      <div><dt>Stored verts</dt><dd id="stats-verts">–</dd></div>
+      <div><dt>Vertex refs / frame*</dt><dd id="stats-refs">–</dd></div>
+      <div><dt>Est. wall VRAM</dt><dd id="stats-vram">–</dd></div>
+    </dl>
+    <details class="stats-details">
+      <summary>How these are counted</summary>
+      <p id="stats-breakdown">Stats appear after the first render of a wall.</p>
+      <p>Draws and triangles are Three.js submission counts from the most recent sampled rendered frame, not a GPU trace. *Vertex references estimate: 3 × triangles + 2 × lines + points, including instances; not unique GPU shader invocations. Stored verts count shared position buffers once across visible scene objects, including parts outside the camera.</p>
+      <p>Wall VRAM is a resource estimate: distinct index, vertex and instance buffers plus texture size × GPU-format bytes across their mip levels. This is not measured VRAM. Framebuffers, shadow maps, environment maps, and browser/driver overhead are excluded.</p>
+    </details>
+  </section>
   <section id="stage" aria-label="Interactive 3D preview">
     <canvas id="preview" aria-label="3D model viewport"></canvas>
     <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing preview…</p><p id="detail"></p></div>
     <div class="hint">Drag to orbit · Scroll to zoom</div>
   </section>
   <section class="summary" aria-label="Review status">
-    <div><h2 id="wall-name">Wall preview</h2><p id="wall-metrics"></p></div>
+    <div><h2 id="wall-name">Wall preview</h2><p id="wall-metrics"></p><p id="gr-motion-note" role="status" hidden></p></div>
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Effects and phone tracking are not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs"></script>
+<script type="module" src="./v16-viewer.mjs?v=gr-priority-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

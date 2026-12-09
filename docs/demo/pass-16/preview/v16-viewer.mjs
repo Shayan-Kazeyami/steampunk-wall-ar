@@ -3,12 +3,47 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {DRACOLoader} from './vendor/DRACOLoader.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {prepareMarkedScene,createMarkedWall} from './runtime-preflight/marked-bank-pipeline.mjs';
+import {measureWallResources,currentSubmission} from './runtime-preflight/viewer-stats.mjs';
 
 const state=window.v16;
 const $=q=>document.querySelector(q);
 const status=$('#status'), detail=$('#detail'), notice=$('#notice'), select=$('#wall'),canvas=$('#preview');
 const btn={front:$('#front'),angle:$('#angle'),fit:$('#fit'),play:$('#play'),reset:$('#reset')};
 const fmt=new Intl.NumberFormat('en-US');
+const qstats={
+ panel:$('#scene-stats'),draws:$('#stats-draws'),tris:$('#stats-tris'),verts:$('#stats-verts'),refs:$('#stats-refs'),
+ vram:$('#stats-vram'),breakdown:$('#stats-breakdown')
+};
+const mfmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:1,minimumFractionDigits:1});
+const mib=b=>mfmt.format(b/1048576)+' MiB';
+let statsNextAt=0,statsRendered=null,sampledStatsFrame=null;
+function resetStats(){
+ statsNextAt=0;statsRendered=null;sampledStatsFrame=null;delete state.performanceStats;
+ qstats.panel.dataset.phase='waiting';
+ for(const k of ['draws','tris','verts','refs','vram'])qstats[k].textContent='–';
+ qstats.breakdown.textContent='Stats appear after the first render of a wall.';
+}
+function updateStats(now){
+ if(!current||state.phase!=='ready'||!statsRendered||statsRendered.frame===sampledStatsFrame||now<statsNextAt)return;
+ statsNextAt=now+750;sampledStatsFrame=statsRendered.frame;
+ try{
+  const r=measureWallResources(T,renderer,current.anchor), f=statsRendered;
+  const partial=Boolean(r.unsupportedTextureUnits||r.unsupportedGeometryUnits);
+  const samples={wall:state.wallId,backend:renderer.capabilities.isWebGL2?'WebGL 2':'WebGL 1',
+    canvas:[canvas.width,canvas.height],sampledAtMs:Math.round(now),submission:f,resources:r,estimated:true,partial,
+    excludes:['framebuffers','shadows','environment','driver overhead']};
+  state.performanceStats=samples;qstats.panel.dataset.phase='ready';
+  qstats.draws.textContent=fmt.format(f.calls);qstats.tris.textContent=fmt.format(f.triangles);
+  qstats.verts.textContent=fmt.format(r.verticesStored);qstats.refs.textContent=fmt.format(f.vertexReferences);
+  qstats.vram.textContent=(partial?'≥ ':'')+mib(r.estimatedWallResourceBytes);
+  const gap=partial?' Estimate leaves out '+r.unsupportedTextureUnits+' unsupported texture allocations and '+r.unsupportedGeometryUnits+' unsupported geometry buffer groups.':'';
+  qstats.breakdown.textContent='Active wall buffers: '+mib(r.geometryBytes)+' · '+r.textureCount+' texture allocations: '+mib(r.textureBytes)+'.'+gap;
+ }catch(e){
+  state.log('stats-unavailable',String(e.message||e));
+  qstats.panel.dataset.phase='error';qstats.breakdown.textContent='Wall resource stats are unavailable.';
+ }
+}
+
 const wb={panel:$('#wip-panel'),state:$('#wip-state'),focus:$('#focus-wb11'),toggle:$('#toggle-wb11'),restore:$('#restore-wb11')};
 const wbBank={exact:'ec5d1c30e597228176efa931ff677b8d3cf1d1ea05521a922348eafcc47972d6',
   compact:'a010df6596a27952030593476c4e74960ab6854e7e5a695a2e021fb9836c8bb5'};
@@ -19,11 +54,61 @@ const check=(b,msg)=>{if(!b)throw new Error(msg);};
 const equal=(a,b)=>a.length===b.length&&[...a].sort().join('\x1f')===[...b].sort().join('\x1f');
 const hex=ab=>Array.from(new Uint8Array(ab),x=>x.toString(16).padStart(2,'0')).join('');
 const budgetMs=90000;
+const grMotionNote=$('#gr-motion-note');
+const grReduced=matchMedia('(prefers-reduced-motion: reduce)');
+const grGearPacket='6576541fc2de51d72e1464bef494e698f30055eb45972aa524f625fbfd7c58b8';
+let grGear=null,grPending=null,grGearDependency=null;
+const grMotionStatus=(phase,message)=>{
+ grMotionNote.hidden=state.wallId!=='garage-right';
+ grMotionNote.textContent=message;
+ state.grMotion={phase,message,wall:state.wallId,continuous:grGear?[...grGear.nodes]:[],
+   exclusiveClipIds:grGear?['a0','a1']:[]};
+};
+async function garageRightGears(pair,wallId){
+ if(wallId!=='garage-right')return null;
+ try{
+  if(!grGearDependency)grGearDependency=Promise.all([
+   import('./garage-right-v16/pass10-garage-right-gear-pair.mjs'),
+   readJSON('./garage-right-v16/garage-right-pass10-motion-map.json',grGearPacket),
+  ]).catch(e=>{grGearDependency=null;throw e;});
+  const [{mountPass10GarageRightCogs},packet]=await grGearDependency;
+  pair.reset();
+  return mountPass10GarageRightCogs({T,assembly:pair,manifest,verifiedManifestSHA256:reviewReceipt.sceneSHA256,packet,
+   wallId,exclusiveClipIds:['a0','a1']});
+ }catch(e){
+  state.log('gr-gear-held',String(e.message||e),{wall:wallId});
+  return null;
+ }
+}
+function updateGarageRightControls(){
+ if(state.wallId!=='garage-right'||!current)return;
+ const block=grReduced.matches||document.hidden;
+ btn.play.disabled=block;
+ if(block){grMotionStatus('reduced-or-hidden','Garage Right motion is off while reduced motion is on or the tab is hidden.');return;}
+ if(!grGear){grMotionStatus('fallback','Continuous Garage Right gears are unavailable. Stock player kept.');return;}
+ const active=clipStart!==null;
+ grMotionStatus(active?'playing':clipT>0?'paused':'ready',active?
+ 'Two continuous gears are playing. Existing authored gauge tracks are unchanged.':
+ 'Two verified continuous gears are available.');
+}
+function dropGarageRightGears(){
+ grPending=null;grGear?.dispose();grGear=null;
+ grMotionNote.hidden=true;delete state.grMotion;
+}
+function afterGarageRightPaint(now){
+ if(!grPending)return;
+ if(grPending.pair!==current||grReduced.matches||document.hidden){grPending=null;return;}
+ if(!grPending.shown){grPending.shown=true;return;}
+ grPending=null;
+ if(grGear){clipStart=now;setClipLabel('Pause motion');updateGarageRightControls();}
+}
+
 let generation=0,renderer,draco,loader,lights,scene,camera,current=null,queued=null,inLoop=false,navigating=false;
 let profile,map,manifest,approval,animation,reviewReceipt,box,focus=new T.Vector3(),size=new T.Vector3();
 let orbit={yaw:0,pitch:0,zoom:1,mode:'front'},drag=null,clipT=0,clipStart=null,dirty=true,lastDpr=0,revs=0;
 
 function banner(phase,main,sub=''){
+ if(phase!=='ready')resetStats();
  state.phase=phase;status.textContent=main;detail.textContent=sub;notice.hidden=phase==='ready';notice.dataset.error=phase==='error'?'true':'false';
  state.log('view-'+phase,main,sub?{detail:sub}:{});
 }
@@ -93,7 +178,7 @@ function setup(){
  manager.onProgress=(url,n,total)=>state.log('asset-progress',url,{loaded:n,total});
  manager.onError=url=>state.log('asset-error',url);
  loader=new GLTFLoader(manager).setDRACOLoader(draco);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;stop();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -192,11 +277,17 @@ function refresh(now){
   if(dp!==lastDpr){renderer.setPixelRatio(dp);lastDpr=dp;}
   renderer.setSize(width,height,false);camera.aspect=width/height;align();dirty=true;
  }
- if(current&&clipStart!==null){clipT=(now-clipStart)/1000;for(const id of current.motion.clipIds)current.motion.applyClip(id,clipT);dirty=true;}
- if(!dirty)return;
+ if(current&&clipStart!==null){
+  clipT=Math.max(0,(now-clipStart)/1000);
+  for(const id of current.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))current.motion.applyClip(id,clipT);}
+  if(grGear)grGear.sample(clipT);
+  dirty=true;
+ }
+ if(!dirty){updateStats(now);afterGarageRightPaint(now);return;}
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
   state.frames=revs;state.draws=renderer.info.render.calls;state.renderedTriangles=renderer.info.render.triangles;
+  statsRendered=currentSubmission(renderer);updateStats(now);afterGarageRightPaint(now);
  }
 }
 function stop(){clipT=0;clipStart=null;setClipLabel('Play motion');}
@@ -212,7 +303,7 @@ async function selectWall(wall){
  try{
   while(queued){
    const {id,generation:start}=queued;queued=null;
-   stop();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   stop();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    banner('loading','Loading '+label,(map.variant==='exact'?'Exact source textures':'Compact demo textures')+' · '+(map.bytesByWall[id]/1e6).toFixed(1)+' MB staged for this wall');
@@ -228,6 +319,9 @@ async function selectWall(wall){
     boundsFor(pair.anchor);
     const stats=profile.statusByWall[id];
     check(pair.stats.approvedOriginalAttachments===stats.approvedOriginals+stats.unverifiedOriginalsDemoOnly&&pair.stats.renderAttachments===stats.placements,'Renderer does not match demo placement receipt');
+    const grController=await garageRightGears(pair,id);
+    if(start!==generation){grController?.dispose();pair.dispose();continue;}
+    grGear=grController;
     current=pair;scene.add(pair.anchor);materialControlsFor(id);view('front');lock(false);
     $('#wall-metrics').textContent=fmt.format(stats.placements)+' placements · '+fmt.format(stats.approvedOriginals)+' approved originals · '+fmt.format(stats.unverifiedOriginalsDemoOnly)+' unverified originals';
     state.result={...pair.stats,cameraOff:true,variant:map.variant,wall:id,approvedOriginals:stats.approvedOriginals,
@@ -235,6 +329,10 @@ async function selectWall(wall){
       expectedTriangles:stats.triangles,clips:pair.motion.clipIds,bounds:size.toArray(),bankBytes:map.bytesByWall[id],
       decodedInMs:Math.round(performance.now()-startAt)};
     banner('ready',label+' loaded');
+    if(id==='garage-right'){
+      updateGarageRightControls();
+      if(grGear&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false};
+    }
    }catch(e){
      if(pair&&current!==pair){pair.dispose();}
      if(start!==generation||navigating)continue;
@@ -251,10 +349,28 @@ wb.focus.onclick=()=>{const host=current?.nodes.get('n5123');if(host&&state.wall
 wb.toggle.onclick=showWip;
 wb.restore.onclick=()=>clearWip();
 btn.play.onclick=()=>{if(!current)return;
+ if(state.wallId==='garage-right'){
+  grPending=null;if(grReduced.matches||document.hidden)return;
+  if(clipStart===null){clipStart=performance.now()-clipT*1000;setClipLabel('Pause motion');}
+  else{clipStart=null;setClipLabel('Resume motion');}
+  updateGarageRightControls();return;
+ }
  if(clipStart===null){clipStart=performance.now()-clipT*1000;setClipLabel('Pause');}
  else{clipStart=null;setClipLabel('Resume');}
 };
-btn.reset.onclick=()=>{stop();current?.reset();dirty=true;};
+function cancelGarageRightMotion(){
+ grPending=null;stop();current?.reset();grGear?.reset();dirty=true;updateGarageRightControls();
+}
+function garageRightEnvironment(){
+ if(state.wallId!=='garage-right'||!current||navigating)return;
+ if(grReduced.matches||document.hidden)cancelGarageRightMotion();else updateGarageRightControls();
+}
+grReduced.addEventListener('change',garageRightEnvironment);
+document.addEventListener('visibilitychange',garageRightEnvironment);
+btn.reset.onclick=()=>{
+ if(state.wallId==='garage-right')cancelGarageRightMotion();
+ else{stop();current?.reset();dirty=true;}
+};
 select.onchange=()=>{
  if(map?.variant==='exact'){
    // The exact wall pack can allocate several hundred MB. Navigate instead of
@@ -262,7 +378,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;lock(true);select.disabled=true;
+     navigating=true;stop();dropGarageRightGears();lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -272,7 +388,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;stop();
- try{clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
@@ -297,7 +413,7 @@ try{
  setup();requestAnimationFrame(refresh);
  for(const w of Object.keys(manifest.walls))select.add(new Option(titleOf[w]||w,w));
  const preferred=new URL(location.href).searchParams.get('wall');
- select.value=manifest.walls[preferred]?preferred:'garage-left';select.disabled=false;
+ select.value=manifest.walls[preferred]?preferred:'garage-right';select.disabled=false;
  await selectWall(select.value);
 }catch(e){
  const msg=String(e.message||e);state.error=msg;banner('error','Preview could not open.',msg);state.log('bootstrap-error',msg);
