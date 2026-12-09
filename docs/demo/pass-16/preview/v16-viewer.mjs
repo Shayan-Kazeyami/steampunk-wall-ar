@@ -219,6 +219,27 @@ let generation=0,renderer,draco,loader,lights,scene,camera,current=null,queued=n
 let profile,map,manifest,approval,animation,reviewReceipt,box,focus=new T.Vector3(),size=new T.Vector3();
 let orbit={yaw:0,pitch:0,zoom:1,mode:'front'},drag=null,clipT=0,clipStart=null,dirty=true,lastDpr=0,revs=0;
 
+// Authored Garage Left preview loops: archive period = (signed key count - 1) / signed fps.
+// Keep the finite clip data unchanged; only the clock for these exact three owners wraps.
+const glLoopScenePin='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1';
+const glLoopClipPin='1a3ce8b05eca3d370ea91ec1ba15a196f4c091211ed7480d65c1eef43c0f0c6d';
+const glLoopPeriods=new Map([['a2',15.59103053890716],['a3',13.199969132730224],['a4',11.444781980290687]]);
+let glLoopReady=false;
+async function admitGarageLeftLoopClock(){
+ if(map.sceneSHA256!==glLoopScenePin)return false;
+ try{
+  const clips=animation.clips.filter(c=>glLoopPeriods.has(c.id));
+  if(clips.length!==glLoopPeriods.size)return false;
+  const bytes=new TextEncoder().encode(JSON.stringify(clips));
+  return hex(await crypto.subtle.digest('SHA-256',bytes))===glLoopClipPin;
+ }catch{return false;}
+}
+function garageLeftClipSeconds(wallId,clipId,elapsed){
+ const period=wallId==='garage-left'&&glLoopReady?glLoopPeriods.get(clipId):undefined;
+ return period===undefined?elapsed:elapsed%period;
+}
+
+
 function banner(phase,main,sub=''){
  if(phase!=='ready')resetStats();
  state.phase=phase;status.textContent=main;detail.textContent=sub;notice.hidden=phase==='ready';notice.dataset.error=phase==='error'?'true':'false';
@@ -391,7 +412,7 @@ function refresh(now){
  }
  if(current&&clipStart!==null){
   clipT=Math.max(0,(now-clipStart)/1000);
-  for(const id of current.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))current.motion.applyClip(id,clipT);}
+  for(const id of current.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))current.motion.applyClip(id,garageLeftClipSeconds(state.wallId,id,clipT));}
   if(grGear)grGear.sample(clipT);
   dirty=true;
  }
@@ -522,6 +543,7 @@ try{
   readJSON('./scene.v16.demo.json',map.sceneSHA256),readJSON('./approval.v16.demo.json',map.ownerAuthoritySHA256),readJSON('./animation.v1.json')
  ]);
  profile=manifest.reviewProfile;
+ glLoopReady=await admitGarageLeftLoopClock();
  if(map.variant==='compact')$('.badge').textContent='Camera off · Compact preview textures';
  check(profile?.notProductionApproval&&approval.isDemoOnly&&approval.expectedOriginalAttachmentCount===map.renderAuthorityCount,'Demo authority was not loaded');
  setup();requestAnimationFrame(refresh);
