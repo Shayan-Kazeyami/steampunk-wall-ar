@@ -61,20 +61,16 @@ const gr82Banks=Object.freeze({"keeper": "c8d2c3061c54077d3814a0c9322fcc4a298144
 const gr82Roles=Object.freeze({bronzeBChart:67,bronzeC:5,authoredRed:2,existingDarkMetal:8});
 const gr82Identities=Object.freeze(["n225/keeper-mesh/0:0:bronzeBChart", "n226/keeper-mesh/0:0:bronzeBChart", "n227/keeper-mesh/0:0:bronzeBChart", "n228/keeper-mesh/0:0:bronzeBChart", "n297:0:bronzeBChart", "n311:0:bronzeBChart", "n312:0:bronzeBChart", "n314:0:bronzeBChart", "n317:0:bronzeBChart", "n320:0:bronzeBChart", "n323:0:bronzeBChart", "n327:0:bronzeBChart", "n329:0:bronzeBChart", "n332:0:bronzeBChart", "n332:1:bronzeBChart", "n348:0:bronzeBChart", "n349:0:bronzeBChart", "n350:0:bronzeBChart", "n351:0:bronzeBChart", "n352:0:bronzeBChart", "n353:0:bronzeBChart", "n354:0:bronzeBChart", "n355:0:bronzeBChart", "n356:0:bronzeBChart", "n357:0:bronzeBChart", "n358:0:bronzeBChart", "n359:0:bronzeBChart", "n360:0:bronzeBChart", "n361:0:bronzeBChart", "n362:0:bronzeBChart", "n363:0:bronzeBChart", "n368:0:bronzeBChart", "n369:0:bronzeBChart", "n370:0:bronzeBChart", "n371:0:bronzeBChart", "n372:0:bronzeBChart", "n373:0:bronzeBChart", "n374:0:bronzeBChart", "n375:0:bronzeBChart", "n376:0:bronzeBChart", "n377:0:bronzeBChart", "n378:0:bronzeBChart", "n379:0:bronzeBChart", "n380:0:bronzeBChart", "n381:0:bronzeBChart", "n382:0:bronzeBChart", "n383:0:bronzeBChart", "n384:0:bronzeBChart", "n385:0:bronzeBChart", "n386:0:bronzeBChart", "n387:0:bronzeBChart", "n388:0:bronzeBChart", "n389:0:bronzeBChart", "n390:0:bronzeBChart", "n391:0:bronzeBChart", "n392:0:bronzeBChart", "n393:0:bronzeBChart", "n394:0:bronzeBChart", "n395:0:bronzeBChart", "n396:0:bronzeBChart", "n397:0:bronzeBChart", "n398:0:bronzeBChart", "n399:0:bronzeBChart", "n408/keeper-mesh:0:bronzeBChart", "n409:0:bronzeBChart", "n425:0:bronzeC", "n426:0:bronzeC", "n427:0:bronzeC", "n428:0:bronzeC", "n430:0:bronzeC", "n447:1:existingDarkMetal", "n448:1:existingDarkMetal", "n449:1:existingDarkMetal", "n450:1:existingDarkMetal", "n451:1:existingDarkMetal", "n452:1:existingDarkMetal", "n453:1:existingDarkMetal", "n454:1:existingDarkMetal", "n456/keeper-mesh:0:authoredRed", "n457/keeper-mesh:0:authoredRed", "v11-g016-cardinal-batch:0:bronzeBChart", "v11-g016-diagonal-batch:0:bronzeBChart"]);
 let gr82Package=null, gr82Controller=null, gr82Active=false, gr82Message='';
-const grBackwallPin='650288208932a484db776d9fa542826893b8f3576ead7bf954b6831b10e6b7ac';
 let grBackwallPackage=null;
 async function prepareGRBackwall(pair,wallId){
  let backwall=null;
  try{
-  const moduleURL='./garage-right-v16/backwall/gr-backwall-v16.mjs';
-  grBackwallPackage??=fetch(moduleURL,{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(async r=>{
-   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Backwall material module did not load');
-   check(hex(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))===grBackwallPin,'Backwall material module hash changed');
-   return import(moduleURL);
-  }).catch(err=>{grBackwallPackage=null;throw err;});
-  const {applyGRBackwallV16}=await grBackwallPackage;
-  backwall=await applyGRBackwallV16({assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,wallId,mode:'3d'});
-  check(backwall.applied&&backwall.owners.length===3,'Incomplete backwall material transaction');
+  grBackwallPackage??=import('./garage-right-v16/gr-backwall-sparks-v1.mjs').catch(err=>{grBackwallPackage=null;throw err;});
+  const {applyLeasedGRBackwallV1}=await grBackwallPackage;
+  const bankDigests=Object.fromEntries(Object.entries(map.byWall['garage-right']).map(([k,v])=>[k,v.sha256]));
+  backwall=await applyLeasedGRBackwallV1({T,assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+   variant:map.variant,bankDigests,wallId,cameraOff:true});
+  check(backwall.applied&&backwall.owners.length===3,'Incomplete signed backwall material lease');
   return backwall;
  }catch(err){backwall?.dispose();state.log('gr-backwall-material-held',String(err.message||err));return null;}
 }
@@ -150,17 +146,20 @@ function atGarageRightRest(doNow,restorePose=true){
  }
 }
 function releaseGarageRight82(){
+ grSparkWanted=false;stopGarageRightSparks(true);
  const held=gr82Controller;gr82Controller=null;gr82Active=false;gr82.panel.hidden=true;
  document.body.classList.remove('gr82-visible');delete state.grScreenshotMaterials;
  if(held)try{atGarageRightRest(()=>held.dispose(),false);}catch(err){state.log('gr82-dispose-error',String(err.message||err));}
 }
 gr82.button.onclick=()=>{
  if(!gr82Controller||!current||state.wallId!=='garage-right')return;
- const h=gr82Controller,active=!gr82Active;
+ const h=gr82Controller,active=!gr82Active,wasWanted=grSparkWanted;
+ stopGarageRightSparks();
  try{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
   gr82Active=active;gr82Status(active?'on':'stock',active?(h.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Stock materials restored.');
+  if(wasWanted&&!grReduced.matches&&!document.hidden)void startGarageRightSparks();
  }catch(err){
   releaseGarageRight82();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');
   state.log('gr82-material-held',String(err.message||err));
@@ -170,6 +169,64 @@ const grMotionNote=$('#gr-motion-note');
 const grReduced=matchMedia('(prefers-reduced-motion: reduce)');
 const grGearPacket='6576541fc2de51d72e1464bef494e698f30055eb45972aa524f625fbfd7c58b8';
 let grGear=null,grPending=null,grGearDependency=null;
+const grSparkUI={toggle:$('#gr-spark-toggle'),note:$('#gr-spark-note')};
+let grSparkController=null,grSparkStart=null,grSparkLoad=null,grSparkNonce=0,grSparkChecking=false,grSparkWanted=false,grSparkProfile=null;
+function grSparkStatus(phase,note){
+ const on=phase==='on';
+ grSparkUI.toggle.disabled=state.wallId!=='garage-right'||!current||grSparkChecking||grReduced.matches||document.hidden;
+ grSparkUI.toggle.textContent=on?'Pause sparks':'Play sparks';
+ grSparkUI.toggle.setAttribute('aria-pressed',String(on));
+ grSparkUI.note.textContent=note;
+ state.grSparks={phase,note,count:on?6:0,mode:'camera-off preview',steam:false,windowsUnchanged:true,profile:grSparkProfile};
+}
+function stopGarageRightSparks(hide=false){
+ grSparkNonce++;grSparkChecking=false;grSparkController?.dispose();grSparkController=null;grSparkStart=null;grSparkProfile=null;
+ if(hide){grSparkUI.toggle.disabled=true;grSparkUI.toggle.setAttribute('aria-pressed','false');delete state.grSparks;}
+ else grSparkStatus('off',grReduced.matches?'Sparks are off for reduced motion.':'Sparks are off.');
+ dirty=true;
+}
+async function startGarageRightSparks(){
+ if(state.wallId!=='garage-right'||!current||grReduced.matches||document.hidden||grSparkChecking||grSparkController)return;
+ const a=current,serial=++grSparkNonce;
+ grSparkChecking=true;grSparkStatus('loading','Checking the six signed spark receivers.');
+ try{
+  const wantsLease=gr82Active&&gr82Controller?.backwallCount===3;
+  const m=wantsLease?await import('./garage-right-v16/gr-backwall-sparks-v1.mjs'):
+    (grSparkLoad??=import('./garage-right-v16/gr-signed-sparks-only.mjs').catch(err=>{grSparkLoad=null;throw err;}));
+  const checks=await m;
+  if(serial!==grSparkNonce||a!==current||grReduced.matches||document.hidden)return;
+  const bankDigests=Object.fromEntries(Object.entries(map.byWall['garage-right']).map(([k,v])=>[k,v.sha256]));
+  const match=wantsLease?await checks.bindLeasedBackwallSparksV1({T,assembly:a,manifest,sceneSHA:reviewReceipt.sceneSHA256,
+   variant:map.variant,bankDigests,wallId:state.wallId,cameraOff:true}):
+   checks.bindGarageRightSignedSparks({T,assembly:a,verifiedSceneSHA:reviewReceipt.sceneSHA256,
+    variant:map.variant,bankDigests,wall:state.wallId,cameraOff:true});
+  if(serial!==grSparkNonce||a!==current||grReduced.matches||document.hidden){match.dispose();return;}
+  grSparkController=match;grSparkProfile=wantsLease?match.profile:'unchanged-stock-v1';
+  grSparkChecking=false;grSparkStart=performance.now();
+  grSparkStatus('on','Six original spark emitters are on.');dirty=true;
+ }catch(err){
+  if(serial!==grSparkNonce)return;
+  stopGarageRightSparks();grSparkStatus('held','Sparks unavailable. Screenshot materials stay unchanged.');
+  state.log('gr-sparks-held',String(err.message||err));
+ }
+}
+function advanceGarageRightSparks(now){
+ if(!grSparkController||grSparkStart===null)return;
+ try{
+  state.grSparks.sample=grSparkController.step(Math.max(0,(now-grSparkStart)/1000));
+  dirty=true;
+ }catch(err){
+  stopGarageRightSparks();grSparkStatus('held','Sparks unavailable. Screenshot materials stay unchanged.');
+  state.log('gr-sparks-held',String(err.message||err));
+ }
+}
+grSparkUI.toggle.onclick=()=>{
+ if(grPending)grPending.sparks=false;
+ if(grSparkController){grSparkWanted=false;stopGarageRightSparks();}
+ else{grSparkWanted=true;void startGarageRightSparks();}
+};
+
+
 const grMotionStatus=(phase,message)=>{
  grMotionNote.hidden=state.wallId!=='garage-right';
  grMotionNote.textContent=message;
@@ -211,8 +268,9 @@ function afterGarageRightPaint(now){
  if(!grPending)return;
  if(grPending.pair!==current||grReduced.matches||document.hidden){grPending=null;return;}
  if(!grPending.shown){grPending.shown=true;return;}
- grPending=null;
- if(grGear){clipStart=now;setClipLabel('Pause motion');updateGarageRightControls();}
+ const {motion,sparks}=grPending;grPending=null;
+ if(motion&&grGear){clipStart=now;setClipLabel('Pause motion');updateGarageRightControls();}
+ if(sparks){grSparkWanted=true;void startGarageRightSparks();}
 }
 
 let generation=0,renderer,draco,loader,lights,scene,camera,current=null,queued=null,inLoop=false,navigating=false;
@@ -416,6 +474,7 @@ function refresh(now){
   if(grGear)grGear.sample(clipT);
   dirty=true;
  }
+ advanceGarageRightSparks(now);
  if(!dirty){updateStats(now);afterGarageRightPaint(now);return;}
  renderer.render(scene,camera);dirty=false;revs++;
  if(current&&state.phase==='ready'){
@@ -466,7 +525,8 @@ async function selectWall(wall){
     if(id==='garage-right'){
       gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();
-      if(grGear&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false};
+      grSparkStatus('off','Sparks are off.');
+      if(!grReduced.matches&&!document.hidden)grPending={pair,shown:false,motion:Boolean(grGear),sparks:true};
     }
    }catch(e){
      if(pair&&current!==pair){pair.dispose();}
@@ -485,7 +545,7 @@ wb.toggle.onclick=showWip;
 wb.restore.onclick=()=>clearWip();
 btn.play.onclick=()=>{if(!current)return;
  if(state.wallId==='garage-right'){
-  grPending=null;if(grReduced.matches||document.hidden)return;
+  if(grPending)grPending.motion=false;if(grReduced.matches||document.hidden)return;
   if(clipStart===null){clipStart=performance.now()-clipT*1000;setClipLabel('Pause motion');}
   else{clipStart=null;setClipLabel('Resume motion');}
   updateGarageRightControls();return;
@@ -498,12 +558,13 @@ function cancelGarageRightMotion(){
 }
 function garageRightEnvironment(){
  if(state.wallId!=='garage-right'||!current||navigating)return;
- if(grReduced.matches||document.hidden)cancelGarageRightMotion();else updateGarageRightControls();
+ if(grReduced.matches||document.hidden){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();}
+ else{updateGarageRightControls();if(!grSparkController)grSparkStatus('off','Sparks are off.');}
 }
 grReduced.addEventListener('change',garageRightEnvironment);
 document.addEventListener('visibilitychange',garageRightEnvironment);
 btn.reset.onclick=()=>{
- if(state.wallId==='garage-right')cancelGarageRightMotion();
+ if(state.wallId==='garage-right'){cancelGarageRightMotion();grSparkWanted=false;stopGarageRightSparks();}
  else{stop();current?.reset();dirty=true;}
 };
 select.onchange=()=>{

@@ -19,3 +19,6 @@
 #gr82[hidden]{display:none}#gr82{align-items:center;gap:6px 11px;padding:6px 8px;border:1px solid var(--border);background:#1d2221;border-radius:8px}
 #gr82-note{font-size:.76rem;margin:0;color:var(--quiet);flex:1 1 155px}
 body.gr82-visible #stage{height:calc(100dvh - 455px)}@media(max-width:620px){body.gr82-visible #stage{height:calc(100dvh - 468px)}}
+
+#gr82 .buttonset{flex-wrap:wrap}#gr-spark-note{font-size:.72rem;margin:0;color:var(--quiet);flex:1 1 112px}
+#gr-spark-toggle[aria-pressed='true']{border-color:#805d37;color:#ffcd9e}
