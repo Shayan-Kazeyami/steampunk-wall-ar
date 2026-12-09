@@ -43,7 +43,7 @@ function walkTextures(v,out){
     else if(k!=='index')walkTextures(x,out);
   }
 }
-export async function createAssetBank({T,loader,url,manifest,wallIds,fetchImpl=globalThis.fetch,baseURL=globalThis.location?.href,bytes=null,expectedSHA256=null}={}) {
+export async function createAssetBank({T,loader,url,manifest,wallIds,fetchImpl=globalThis.fetch,baseURL=globalThis.location?.href,bytes=null,expectedSHA256=null,imagePool=null}={}) {
   need(T?.Matrix4 && loader?.parseAsync,'pass matching THREE and a configured GLTFLoader');
   const resolvedURL=new URL(url,baseURL);
   let raw=bytes;
@@ -80,7 +80,8 @@ export async function createAssetBank({T,loader,url,manifest,wallIds,fetchImpl=g
   const meshIndices=[...idxs];doc.nodes=meshIndices.map(mesh=>({mesh}));doc.scenes=[{nodes:doc.nodes.map((_,i)=>i)}];doc.scene=0;
   delete doc.skins;delete doc.cameras;delete doc.animations;
   if(doc.extensions)delete doc.extensions.KHR_lights_punctual;
-  const gltf=await loader.parseAsync(repack(doc,bin),resolvedURL.protocol==='data:'?'':new URL('.',resolvedURL).href);
+  const packed=repack(doc,bin), loadPath=resolvedURL.protocol==='data:'?'':new URL('.',resolvedURL).href;
+  const gltf=await (imagePool?imagePool.parse(loader,packed,loadPath):loader.parseAsync(packed,loadPath));
   const parser=gltf.parser, parts=new Map(),geos=new Set(),mats=new Set(),tex=new Set(),rigs=new Set();
   let disposed=false;
   const release=()=>{
@@ -92,7 +93,7 @@ export async function createAssetBank({T,loader,url,manifest,wallIds,fetchImpl=g
     const track=x=>{if(Array.isArray(x))x.forEach(track);else if(x&&typeof x.close==='function')bitmaps.add(x);};
     for(const s of rigs)s.dispose();for(const g of geos)g.dispose();for(const m of mats)m.dispose();
     for(const t of tex){track(t.source?.data??t.image);t.dispose();}
-    for(const data of bitmaps)data.close();
+    for(const data of bitmaps)if(!imagePool?.owns(data))data.close();
     parts.clear();geos.clear();mats.clear();tex.clear();rigs.clear();
   };
   try{

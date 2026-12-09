@@ -3,6 +3,7 @@
  * animation-json.mjs in the review workspace. It does not change either live viewer.
  */
 import {createAssetBank} from './asset-bank.mjs';
+import {createGarageRightApprovedImagePool} from './gr-exact-image-pool.mjs';
 import {buildWall} from './assemble-wall.mjs';
 import {createAuthoredAnimationPlayer} from './animation-json.mjs';
 
@@ -152,20 +153,21 @@ export async function createMarkedWall({prepared,T,loader,animation,wallId,baseU
   need(T&&loader,'configured Three.js and GLTFLoader required');
   need(createEffects===undefined||typeof createEffects==='function','invalid effects factory');
   const loaded=new Map(),ownership=new Map();let a,motion,fx,closed=false;
+  const imagePool=createGarageRightApprovedImagePool(T,wallId,p.sourceBanks);
   const release=()=>{
     if(closed)return;
     closed=true;
     const steps=[()=>fx?.dispose?.(),()=>motion?.reset(),()=>a?.anchor?.removeFromParent(),...Array.from(loaded.values(),b=>()=>b.dispose())];
     let first;
     for(const cb of steps)try{cb();}catch(e){first??=e;}
-    loaded.clear();ownership.clear();
+    imagePool?.dispose();loaded.clear();ownership.clear();
     if(first)throw first;
   };
   try{
     for(const [key,ids] of w.usedByBank){
       const cfg=p.sourceBanks.get(key);
       const selected=Object.fromEntries(Array.from(ids,id=>[id,p.assets.get(id)]));
-      const bank=await createAssetBank({T,loader,baseURL,url:cfg.url,expectedSHA256:cfg.expectedSHA256,
+      const bank=await createAssetBank({T,loader,baseURL,url:cfg.url,expectedSHA256:cfg.expectedSHA256,imagePool,
         ...(cfg.fetchImpl?{fetchImpl:cfg.fetchImpl}:{}),manifest:{assets:selected}});
       loaded.set(key,bank);
       for(const id of ids){
