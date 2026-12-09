@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
-<link rel="stylesheet" href="./v16.css?v=gr-priority-r1">
+<link rel="stylesheet" href="./v16.css?v=gr-materials-82-r1">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
@@ -47,6 +47,10 @@ if(navigator.mediaDevices?.getUserMedia){
       <button id="restore-wb11" disabled type="button">Restore stock</button>
     </div>
   </section>
+  <section id="gr82" class="controls" aria-label="Garage Right screenshot materials" hidden>
+    <div class="buttonset"><button id="gr82-toggle" type="button" aria-pressed="false" aria-describedby="gr82-note" disabled>Restore stock materials</button></div>
+    <p id="gr82-note" role="status">Checking the 82 screenshot assignments.</p>
+  </section>
   <section id="scene-stats" aria-label="WebGL scene statistics" data-phase="waiting">
     <dl class="stats-grid">
       <div><dt>Draws / frame</dt><dd id="stats-draws">–</dd></div>
@@ -72,6 +76,6 @@ if(navigator.mediaDevices?.getUserMedia){
     <p class="scope">All seven walls include demo-only unverified originals. A model appearing here does not approve it for release. Effects and phone tracking are not being tested.</p>
   </section>
 </main>
-<script type="module" src="./v16-viewer.mjs?v=gr-priority-r1"></script>
+<script type="module" src="./v16-viewer.mjs?v=gr-materials-82-r1"></script>
 <noscript>JavaScript is needed for the camera-off 3D preview.</noscript>
 </body></html>

@@ -54,6 +54,86 @@ const check=(b,msg)=>{if(!b)throw new Error(msg);};
 const equal=(a,b)=>a.length===b.length&&[...a].sort().join('\x1f')===[...b].sort().join('\x1f');
 const hex=ab=>Array.from(new Uint8Array(ab),x=>x.toString(16).padStart(2,'0')).join('');
 const budgetMs=90000;
+
+const gr82={panel:$('#gr82'),button:$('#gr82-toggle'),note:$('#gr82-note')};
+const gr82Files=Object.freeze({"gr-restore-overlay.mjs": "4127da981febf013976dc74de035dd4638b927b35f40742559c74b7b2bcafc25", "gr-restore-receivers.json": "c15196e65534270d1f76f2cb1c25edcc85172c360212b3e02dd377e5d41fa772", "M03 Bronze C Base.png": "06bd0acd90ca1eeabe51c1232b1c545393c5c761b5a013276d0bc5118e82292e", "M03 Bronze C Normal.png": "44c93b504f88b8ea627576bdeb77bae74b56fb14f1b8b8255b92b49bbfa6c8c0", "M03 Bronze C ORM.png": "b933237ffe6fa70dc53fe2069db261d9c472544a534236e5d006948a08b85424"});
+const gr82Banks=Object.freeze({"keeper": "c8d2c3061c54077d3814a0c9322fcc4a298144fe390c191c7658cd0254efc3c5", "v07_sources": "6d4f767bf6d64efb841c0608d0556a4d990b4917856a2832b58177f9eb423df6", "fallback": "81e32cbcb31831befe26d8b0546f2e806ab79d5b2fb2e73fd57f493a1d8d7e3a", "g016": "2a160a9751e1d249d9169a7d7401f05eb73a9e642beec6847215f6ebb3feacf8", "v11_watch_g042": "aa894b719b9ca633252e2006b3fa425fb1391a1a5c5505037055f32fb638a1ae"});
+const gr82Roles=Object.freeze({bronzeBChart:67,bronzeC:5,authoredRed:2,existingDarkMetal:8});
+const gr82Identities=Object.freeze(["n225/keeper-mesh/0:0:bronzeBChart", "n226/keeper-mesh/0:0:bronzeBChart", "n227/keeper-mesh/0:0:bronzeBChart", "n228/keeper-mesh/0:0:bronzeBChart", "n297:0:bronzeBChart", "n311:0:bronzeBChart", "n312:0:bronzeBChart", "n314:0:bronzeBChart", "n317:0:bronzeBChart", "n320:0:bronzeBChart", "n323:0:bronzeBChart", "n327:0:bronzeBChart", "n329:0:bronzeBChart", "n332:0:bronzeBChart", "n332:1:bronzeBChart", "n348:0:bronzeBChart", "n349:0:bronzeBChart", "n350:0:bronzeBChart", "n351:0:bronzeBChart", "n352:0:bronzeBChart", "n353:0:bronzeBChart", "n354:0:bronzeBChart", "n355:0:bronzeBChart", "n356:0:bronzeBChart", "n357:0:bronzeBChart", "n358:0:bronzeBChart", "n359:0:bronzeBChart", "n360:0:bronzeBChart", "n361:0:bronzeBChart", "n362:0:bronzeBChart", "n363:0:bronzeBChart", "n368:0:bronzeBChart", "n369:0:bronzeBChart", "n370:0:bronzeBChart", "n371:0:bronzeBChart", "n372:0:bronzeBChart", "n373:0:bronzeBChart", "n374:0:bronzeBChart", "n375:0:bronzeBChart", "n376:0:bronzeBChart", "n377:0:bronzeBChart", "n378:0:bronzeBChart", "n379:0:bronzeBChart", "n380:0:bronzeBChart", "n381:0:bronzeBChart", "n382:0:bronzeBChart", "n383:0:bronzeBChart", "n384:0:bronzeBChart", "n385:0:bronzeBChart", "n386:0:bronzeBChart", "n387:0:bronzeBChart", "n388:0:bronzeBChart", "n389:0:bronzeBChart", "n390:0:bronzeBChart", "n391:0:bronzeBChart", "n392:0:bronzeBChart", "n393:0:bronzeBChart", "n394:0:bronzeBChart", "n395:0:bronzeBChart", "n396:0:bronzeBChart", "n397:0:bronzeBChart", "n398:0:bronzeBChart", "n399:0:bronzeBChart", "n408/keeper-mesh:0:bronzeBChart", "n409:0:bronzeBChart", "n425:0:bronzeC", "n426:0:bronzeC", "n427:0:bronzeC", "n428:0:bronzeC", "n430:0:bronzeC", "n447:1:existingDarkMetal", "n448:1:existingDarkMetal", "n449:1:existingDarkMetal", "n450:1:existingDarkMetal", "n451:1:existingDarkMetal", "n452:1:existingDarkMetal", "n453:1:existingDarkMetal", "n454:1:existingDarkMetal", "n456/keeper-mesh:0:authoredRed", "n457/keeper-mesh:0:authoredRed", "v11-g016-cardinal-batch:0:bronzeBChart", "v11-g016-diagonal-batch:0:bronzeBChart"]);
+let gr82Package=null, gr82Controller=null, gr82Active=false, gr82Message='';
+function gr82Status(phase,message){
+ const s=state.wallId==='garage-right';
+ gr82.panel.hidden=!s;document.body.classList.toggle('gr82-visible',s);
+ gr82.note.textContent=message;
+ gr82.button.disabled=!s||!gr82Controller;
+ gr82.button.textContent=gr82Active?'Restore stock materials':'Show screenshot materials';
+ gr82.button.setAttribute('aria-pressed',String(gr82Active));
+ if(s)state.grScreenshotMaterials={phase,message,applied:gr82Active?82:0,expected:82,roles:gr82Roles,stockGlass:true};
+ else delete state.grScreenshotMaterials;
+}
+async function prepareGarageRight82(pair,wallId){
+ if(wallId!=='garage-right')return null;
+ let handle=null;
+ try{
+  check(T.REVISION==='158'&&map.variant==='compact'&&reviewReceipt.sceneSHA256==='0c52112d16cee56e50e499d2bd65fa1ca12b19eb3e3c90ea51b9f0ef332ecaf1',
+   'Screenshot material target is not the signed compact Garage Right');
+  const available=map.byWall[wallId];
+  check(equal(Object.keys(available),Object.keys(gr82Banks))&&Object.entries(gr82Banks).every(([k,v])=>available[k]?.sha256===v),'Screenshot bank bytes changed');
+  check(pair.stats?.wallId==='garage-right','Wrong rendered wall assembly');
+  const dir='./garage-right-v16/official-82/';
+  gr82Package??=Promise.all([
+   fetch(dir+'gr-restore-overlay.mjs',{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(async r=>{
+    check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Official 82 module did not load');
+    check(hex(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))===gr82Files['gr-restore-overlay.mjs'],'Official 82 module hash changed');
+   }),
+   readJSON(dir+'gr-restore-receivers.json',gr82Files['gr-restore-receivers.json']),
+  ]).then(()=>import(dir+'gr-restore-overlay.mjs')).catch(err=>{gr82Package=null;throw err;});
+  const {loadGRRestore}=await gr82Package;
+  pair.reset();pair.anchor.updateMatrixWorld(true);
+  handle=await loadGRRestore(T,pair,manifest,reviewReceipt.sceneSHA256,()=>{dirty=true;});
+  const plan=handle.report(),identities=plan.applied.map(x=>x.node+':'+x.primitive+':'+x.role);
+  check(plan.applied.length===82&&plan.held.length===0&&equal(identities,gr82Identities),'Not all 82 signed screenshot assignments passed');
+  check(plan.audit.unapproved===0&&plan.audit.geometryOrTransformChanges===0&&plan.audit.matrixMismatch===0,'Assembly changed during screenshot preparation');
+  const a=handle.set(true);
+  check(a.materialChanges===82&&a.unapproved===0&&a.geometryOrTransformChanges===0&&a.matrixMismatch===0,'82 screenshot transaction incomplete');
+  return handle;
+ }catch(err){
+  try{handle?.dispose();}catch{}
+  state.log('gr82-material-held',String(err.message||err));
+  return null;
+ }
+}
+function atGarageRightRest(doNow,restorePose=true){
+ // The signed original audits frozen transforms: make the lease check at verified rest,
+ // then put the last sampled pose back synchronously before the next rendered frame.
+ const t=clipT, pair=current;
+ pair?.reset();grGear?.reset();pair?.anchor.updateMatrixWorld(true);
+ try{return doNow();}
+ finally{
+  if(restorePose&&pair&&t>0){
+   for(const id of pair.motion.clipIds){if(!grGear||(id!=='a0'&&id!=='a1'))pair.motion.applyClip(id,t);}
+   grGear?.sample(t);pair.anchor.updateMatrixWorld(true);
+  }
+  dirty=true;
+ }
+}
+function releaseGarageRight82(){
+ const held=gr82Controller;gr82Controller=null;gr82Active=false;gr82.panel.hidden=true;
+ document.body.classList.remove('gr82-visible');delete state.grScreenshotMaterials;
+ if(held)try{atGarageRightRest(()=>held.dispose(),false);}catch(err){state.log('gr82-dispose-error',String(err.message||err));}
+}
+gr82.button.onclick=()=>{
+ if(!gr82Controller||!current||state.wallId!=='garage-right')return;
+ const h=gr82Controller,active=!gr82Active;
+ try{
+  const a=atGarageRightRest(()=>h.set(active));
+  check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
+  gr82Active=active;gr82Status(active?'on':'stock',active?'82 screenshot material assignments active. Glass unchanged.':'Stock materials restored.');
+ }catch(err){
+  releaseGarageRight82();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');
+  state.log('gr82-material-held',String(err.message||err));
+ }
+};
 const grMotionNote=$('#gr-motion-note');
 const grReduced=matchMedia('(prefers-reduced-motion: reduce)');
 const grGearPacket='6576541fc2de51d72e1464bef494e698f30055eb45972aa524f625fbfd7c58b8';
@@ -178,7 +258,7 @@ function setup(){
  manager.onProgress=(url,n,total)=>state.log('asset-progress',url,{loaded:n,total});
  manager.onError=url=>state.log('asset-error',url);
  loader=new GLTFLoader(manager).setDRACOLoader(draco);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;stop();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(navigating)return;stop();releaseGarageRight82();dropGarageRightGears();state.error='WebGL context lost';banner('error','WebGL context lost','Reload to reopen this private demo.');lock(true);});
 }
 function writeWipState(kind,message){
  state.materialReview={id:'WB11 R3',placement:'n5123',primitive:0,phase:kind,message};
@@ -303,7 +383,7 @@ async function selectWall(wall){
  try{
   while(queued){
    const {id,generation:start}=queued;queued=null;
-   stop();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
+   stop();releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;renderer.renderLists.dispose();T.Cache.clear();box=null;dirty=true;lock(true);
    const label=titleOf[id]||id;
    $('#wall-name').textContent=label;$('#wall-metrics').textContent='';
    banner('loading','Loading '+label,(map.variant==='exact'?'Exact source textures':'Compact demo textures')+' · '+(map.bytesByWall[id]/1e6).toFixed(1)+' MB staged for this wall');
@@ -320,8 +400,9 @@ async function selectWall(wall){
     const stats=profile.statusByWall[id];
     check(pair.stats.approvedOriginalAttachments===stats.approvedOriginals+stats.unverifiedOriginalsDemoOnly&&pair.stats.renderAttachments===stats.placements,'Renderer does not match demo placement receipt');
     const grController=await garageRightGears(pair,id);
-    if(start!==generation){grController?.dispose();pair.dispose();continue;}
-    grGear=grController;
+    const eightyTwo=await prepareGarageRight82(pair,id);
+    if(start!==generation){eightyTwo?.dispose();grController?.dispose();pair.dispose();continue;}
+    grGear=grController;gr82Controller=eightyTwo;gr82Active=Boolean(eightyTwo);
     current=pair;scene.add(pair.anchor);materialControlsFor(id);view('front');lock(false);
     $('#wall-metrics').textContent=fmt.format(stats.placements)+' placements · '+fmt.format(stats.approvedOriginals)+' approved originals · '+fmt.format(stats.unverifiedOriginalsDemoOnly)+' unverified originals';
     state.result={...pair.stats,cameraOff:true,variant:map.variant,wall:id,approvedOriginals:stats.approvedOriginals,
@@ -330,6 +411,7 @@ async function selectWall(wall){
       decodedInMs:Math.round(performance.now()-startAt)};
     banner('ready',label+' loaded');
     if(id==='garage-right'){
+      gr82Status(gr82Active?'on':'held',gr82Active?'82 screenshot material assignments active. Glass unchanged.':'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();
       if(grGear&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false};
     }
@@ -378,7 +460,7 @@ select.onchange=()=>{
    const u=new URL(location.href);
    u.searchParams.set('wall',select.value);
    if(u.href!==location.href){
-     navigating=true;stop();dropGarageRightGears();lock(true);select.disabled=true;
+     navigating=true;stop();releaseGarageRight82();dropGarageRightGears();lock(true);select.disabled=true;
      banner('loading','Opening '+(titleOf[select.value]||select.value),'Exact texture preview opens each wall in a clean viewer.');
      location.assign(u);
      return;
@@ -388,7 +470,7 @@ select.onchange=()=>{
 };
 addEventListener('pagehide',()=>{
  navigating=true;stop();
- try{dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
+ try{releaseGarageRight82();dropGarageRightGears();clearWip({hide:true});current?.dispose();current=null;draco?.dispose();scene?.environment?.dispose();renderer?.renderLists.dispose();renderer?.dispose();renderer?.forceContextLoss();}
  catch(e){state.log('close-warning',String(e.message||e));}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
