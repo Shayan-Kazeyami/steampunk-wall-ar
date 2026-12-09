@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steampunk V16 | Camera-off Demo</title>
 <link rel="stylesheet" href="./v16.css?v=gr-backwall-sparks-v1">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<style>#notice .buttonset{gap:8px;flex-wrap:wrap}#notice button:not([hidden]){pointer-events:auto;position:relative;z-index:1;min-height:44px;padding:0 12px;border:1px solid #756044;border-radius:8px;background:#302820;color:#f5ebdb;font:inherit}#notice button:focus-visible{outline:2px solid #eecb98;outline-offset:2px}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script>
 window.v16={phase:'starting',events:[],cameraRequests:0};
 window.v16.log=(stage,message,extra={})=>window.v16.events.push({at:Math.round(performance.now()),stage,message,...extra});
@@ -11,7 +11,8 @@ function v16BootstrapFailure(msg){
  if(window.v16.phase!=='starting')return;
  window.v16.phase='error';window.v16.error=msg;
  const show=()=>{const a=document.querySelector('#status'),b=document.querySelector('#detail'),n=document.querySelector('#notice');
-   if(a)a.textContent='Preview could not open.';if(b)b.textContent=msg;if(n){n.hidden=false;n.dataset.error='true';}};
+   if(a)a.textContent='Preview could not open.';if(b)b.textContent=msg;if(n){n.hidden=false;n.dataset.error='true';}
+   const retry=document.querySelector('#retry-wall');if(retry)retry.hidden=false;};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',show,{once:true});else show();
 }
 addEventListener('error',e=>{
@@ -72,7 +73,10 @@ if(navigator.mediaDevices?.getUserMedia){
   </section>
   <section id="stage" aria-label="Interactive 3D preview">
     <canvas id="preview" aria-label="3D model viewport"></canvas>
-    <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing preview…</p><p id="detail"></p></div>
+    <div id="notice" class="notice"><p id="status" role="status" aria-live="polite">Preparing preview…</p><p id="detail"></p><div class="buttonset">
+      <button id="retry-wall" type="button" onclick="location.reload()" hidden>Retry preview</button>
+      <button id="stock-wall" type="button" hidden>Open stock 3D</button>
+    </div></div>
     <div class="hint">Drag to orbit · Scroll to zoom</div>
   </section>
   <section class="summary" aria-label="Review status">
