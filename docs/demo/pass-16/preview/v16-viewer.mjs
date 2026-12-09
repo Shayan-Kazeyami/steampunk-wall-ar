@@ -61,6 +61,23 @@ const gr82Banks=Object.freeze({"keeper": "c8d2c3061c54077d3814a0c9322fcc4a298144
 const gr82Roles=Object.freeze({bronzeBChart:67,bronzeC:5,authoredRed:2,existingDarkMetal:8});
 const gr82Identities=Object.freeze(["n225/keeper-mesh/0:0:bronzeBChart", "n226/keeper-mesh/0:0:bronzeBChart", "n227/keeper-mesh/0:0:bronzeBChart", "n228/keeper-mesh/0:0:bronzeBChart", "n297:0:bronzeBChart", "n311:0:bronzeBChart", "n312:0:bronzeBChart", "n314:0:bronzeBChart", "n317:0:bronzeBChart", "n320:0:bronzeBChart", "n323:0:bronzeBChart", "n327:0:bronzeBChart", "n329:0:bronzeBChart", "n332:0:bronzeBChart", "n332:1:bronzeBChart", "n348:0:bronzeBChart", "n349:0:bronzeBChart", "n350:0:bronzeBChart", "n351:0:bronzeBChart", "n352:0:bronzeBChart", "n353:0:bronzeBChart", "n354:0:bronzeBChart", "n355:0:bronzeBChart", "n356:0:bronzeBChart", "n357:0:bronzeBChart", "n358:0:bronzeBChart", "n359:0:bronzeBChart", "n360:0:bronzeBChart", "n361:0:bronzeBChart", "n362:0:bronzeBChart", "n363:0:bronzeBChart", "n368:0:bronzeBChart", "n369:0:bronzeBChart", "n370:0:bronzeBChart", "n371:0:bronzeBChart", "n372:0:bronzeBChart", "n373:0:bronzeBChart", "n374:0:bronzeBChart", "n375:0:bronzeBChart", "n376:0:bronzeBChart", "n377:0:bronzeBChart", "n378:0:bronzeBChart", "n379:0:bronzeBChart", "n380:0:bronzeBChart", "n381:0:bronzeBChart", "n382:0:bronzeBChart", "n383:0:bronzeBChart", "n384:0:bronzeBChart", "n385:0:bronzeBChart", "n386:0:bronzeBChart", "n387:0:bronzeBChart", "n388:0:bronzeBChart", "n389:0:bronzeBChart", "n390:0:bronzeBChart", "n391:0:bronzeBChart", "n392:0:bronzeBChart", "n393:0:bronzeBChart", "n394:0:bronzeBChart", "n395:0:bronzeBChart", "n396:0:bronzeBChart", "n397:0:bronzeBChart", "n398:0:bronzeBChart", "n399:0:bronzeBChart", "n408/keeper-mesh:0:bronzeBChart", "n409:0:bronzeBChart", "n425:0:bronzeC", "n426:0:bronzeC", "n427:0:bronzeC", "n428:0:bronzeC", "n430:0:bronzeC", "n447:1:existingDarkMetal", "n448:1:existingDarkMetal", "n449:1:existingDarkMetal", "n450:1:existingDarkMetal", "n451:1:existingDarkMetal", "n452:1:existingDarkMetal", "n453:1:existingDarkMetal", "n454:1:existingDarkMetal", "n456/keeper-mesh:0:authoredRed", "n457/keeper-mesh:0:authoredRed", "v11-g016-cardinal-batch:0:bronzeBChart", "v11-g016-diagonal-batch:0:bronzeBChart"]);
 let gr82Package=null, gr82Controller=null, gr82Active=false, gr82Message='';
+const grBackwallPin='650288208932a484db776d9fa542826893b8f3576ead7bf954b6831b10e6b7ac';
+let grBackwallPackage=null;
+async function prepareGRBackwall(pair,wallId){
+ let backwall=null;
+ try{
+  const moduleURL='./garage-right-v16/backwall/gr-backwall-v16.mjs';
+  grBackwallPackage??=fetch(moduleURL,{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(async r=>{
+   check(r.ok&&/javascript|ecmascript/i.test(r.headers.get('content-type')||''),'Backwall material module did not load');
+   check(hex(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))===grBackwallPin,'Backwall material module hash changed');
+   return import(moduleURL);
+  }).catch(err=>{grBackwallPackage=null;throw err;});
+  const {applyGRBackwallV16}=await grBackwallPackage;
+  backwall=await applyGRBackwallV16({assembly:pair,manifest,sceneSHA:reviewReceipt.sceneSHA256,wallId,mode:'3d'});
+  check(backwall.applied&&backwall.owners.length===3,'Incomplete backwall material transaction');
+  return backwall;
+ }catch(err){backwall?.dispose();state.log('gr-backwall-material-held',String(err.message||err));return null;}
+}
 function gr82Status(phase,message){
  const s=state.wallId==='garage-right';
  gr82.panel.hidden=!s;document.body.classList.toggle('gr82-visible',s);
@@ -68,7 +85,8 @@ function gr82Status(phase,message){
  gr82.button.disabled=!s||!gr82Controller;
  gr82.button.textContent=gr82Active?'Restore stock materials':'Show screenshot materials';
  gr82.button.setAttribute('aria-pressed',String(gr82Active));
- if(s)state.grScreenshotMaterials={phase,message,applied:gr82Active?82:0,expected:82,roles:gr82Roles,stockGlass:true};
+ if(s)state.grScreenshotMaterials={phase,message,applied:gr82Active?82:0,expected:82,roles:gr82Roles,stockGlass:true,
+  backwallApplied:gr82Active?(gr82Controller?.backwallCount??0):0};
  else delete state.grScreenshotMaterials;
 }
 async function prepareGarageRight82(pair,wallId){
@@ -96,7 +114,21 @@ async function prepareGarageRight82(pair,wallId){
   check(plan.audit.unapproved===0&&plan.audit.geometryOrTransformChanges===0&&plan.audit.matrixMismatch===0,'Assembly changed during screenshot preparation');
   const a=handle.set(true);
   check(a.materialChanges===82&&a.unapproved===0&&a.geometryOrTransformChanges===0&&a.matrixMismatch===0,'82 screenshot transaction incomplete');
-  return handle;
+  let backwall=await prepareGRBackwall(pair,wallId);
+  return {
+   get backwallCount(){return backwall?.owners.length??0;},
+   set(enabled){
+    // Keep the signed 82 controller's global stock-material audit unchanged.
+    // The separate backwall slots are at stock only during this synchronous audit.
+    backwall?.set(false);
+    const official=handle.set(enabled);
+    if(enabled&&backwall)try{backwall.set(true);}catch(err){
+     backwall.dispose();backwall=null;state.log('gr-backwall-material-held',String(err.message||err));
+    }
+    return official;
+   },
+   dispose(){try{backwall?.dispose();}finally{handle.dispose();}},
+  };
  }catch(err){
   try{handle?.dispose();}catch{}
   state.log('gr82-material-held',String(err.message||err));
@@ -128,7 +160,7 @@ gr82.button.onclick=()=>{
  try{
   const a=atGarageRightRest(()=>h.set(active));
   check(a.materialChanges===(active?82:0),'Incomplete screenshot toggle');
-  gr82Active=active;gr82Status(active?'on':'stock',active?'82 screenshot material assignments active. Glass unchanged.':'Stock materials restored.');
+  gr82Active=active;gr82Status(active?'on':'stock',active?(h.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Stock materials restored.');
  }catch(err){
   releaseGarageRight82();gr82Status('held','Screenshot restore unavailable. Stock materials kept.');
   state.log('gr82-material-held',String(err.message||err));
@@ -411,7 +443,7 @@ async function selectWall(wall){
       decodedInMs:Math.round(performance.now()-startAt)};
     banner('ready',label+' loaded');
     if(id==='garage-right'){
-      gr82Status(gr82Active?'on':'held',gr82Active?'82 screenshot material assignments active. Glass unchanged.':'Full 82-assignment proof did not pass. Stock materials kept.');
+      gr82Status(gr82Active?'on':'held',gr82Active?(eightyTwo.backwallCount?'82 screenshot materials and original backwall texture active. Glass unchanged.':'82 screenshot material assignments active. Glass unchanged.'):'Full 82-assignment proof did not pass. Stock materials kept.');
       updateGarageRightControls();
       if(grGear&&!grReduced.matches&&!document.hidden)grPending={pair,shown:false};
     }
